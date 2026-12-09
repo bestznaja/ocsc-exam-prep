@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OCSC Exam Prep - ติวสอบ ก.พ. ภาค ก.</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ Prompt และ Inter จาก Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- โหลดไอคอน Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            300: '#9fb3c8',
+                            400: '#829ab1',
+                            500: '#627d98',
+                            600: '#486581',
+                            700: '#334e68',
+                            800: '#243b53',
+                            900: '#102a43',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ปรับแต่งการแสดงผลให้เหมาะกับ iOS / Safari และมือถือ */
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f8fafc;
+            color: #1e293b;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .safe-top {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        }
+        /* ซ่อน Scrollbar แต่ยังเลื่อนได้ */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* เอฟเฟกต์กดปุ่มบนมือถือ */
+        .tap-scale:active {
+            transform: scale(0.98);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+    <!-- แถบนำทางด้านบน (Header) -->
+    <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-md safe-top">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('home')">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-navy-900 font-bold shadow-sm">
+                    ก.พ.
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">OCSC Exam Prep</h1>
+                    <p class="text-[11px] text-navy-200 leading-none">ระบบฝึกสอบ ก.พ. ภาค ก. อัจฉริยะ</p>
+                </div>
+            </div>
+
+            <!-- ปุ่มเลือกวุฒิการศึกษา (มีผลต่อเกณฑ์ผ่าน) -->
+            <div class="flex items-center gap-2">
+                <div class="bg-navy-800 rounded-xl p-1 flex text-xs border border-navy-700">
+                    <button id="deg-bachelor" onclick="setDegree('bachelor')" class="px-2.5 py-1 rounded-lg font-medium transition-all bg-amber-500 text-navy-900 shadow-sm">
+                        ปวช.-ป.ตรี
+                    </button>
+                    <button id="deg-master" onclick="setDegree('master')" class="px-2.5 py-1 rounded-lg font-medium transition-all text-navy-200 hover:text-white">
+                        ป.โท
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- กล่องแจ้งเตือนแบบ Custom (แทน alert/confirm) -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Modal ยืนยันการกระทำ -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl animate-fade-in">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-4 mx-auto">
+                <i data-lucide="alert-circle" class="w-6 h-6"></i>
+            </div>
+            <h3 id="confirm-title" class="text-lg font-bold text-center text-slate-800 mb-2">ยืนยันการทำรายการ</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 text-center mb-6 leading-relaxed"></p>
+            <div class="grid grid-cols-2 gap-3">
+                <button id="confirm-cancel-btn" class="py-3 px-4 rounded-xl border border-slate-200 text-slate-700 font-medium text-sm hover:bg-slate-50 tap-scale">
+                    ยกเลิก
+                </button>
+                <button id="confirm-ok-btn" class="py-3 px-4 rounded-xl bg-navy-900 text-white font-medium text-sm hover:bg-navy-800 shadow-sm tap-scale">
+                    ยืนยัน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- พื้นที่เนื้อหาหลัก -->
+    <main id="app-content" class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 pb-24">
+        <!-- เนื้อหาจะถูกเรนเดอร์ผ่าน JavaScript -->
+    </main>
+
+    <!-- แถบเมนูด้านล่างสำหรับมือถือ (Bottom Navigation) -->
+    <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 safe-bottom shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+        <div class="max-w-4xl mx-auto grid grid-cols-4 h-16">
+            <button onclick="navigateTo('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-navy-900 font-medium transition-colors">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[11px]">หน้าหลัก</span>
+            </button>
+            <button onclick="navigateTo('practice-setup')" data-nav="practice-setup" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-navy-700 transition-colors">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+                <span class="text-[11px]">ฝึกแยกวิชา</span>
+            </button>
+            <button onclick="navigateTo('mock-setup')" data-nav="mock-setup" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-navy-700 transition-colors">
+                <i data-lucide="timer" class="w-5 h-5"></i>
+                <span class="text-[11px]">สอบเสมือนจริง</span>
+            </button>
+            <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-navy-700 transition-colors">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <span class="text-[11px]">สถิติ/วิเคราะห์</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // ============================================================================
+        // 1. คลังข้อสอบตั้งต้นคุณภาพสูง (56 ข้อ ครอบคลุมครบ 3 วิชาและทุกหัวข้อย่อย)
+        // ============================================================================
+        const INITIAL_QUESTIONS = [
+            // --- วิชาที่ 1: ความสามารถในการคิดวิเคราะห์ (22 ข้อ) ---
+            {
+                id: 'ana_01',
+                subject: 'analytical',
+                topic: 'อนุกรมตัวเลข',
+                question: 'จงหาจำนวนถัดไปของอนุกรม: 4, 9, 19, 39, 79, ...',
+                choices: ['149', '158', '159', '160'],
+                answer: 2,
+                explanation: 'รูปแบบความสัมพันธ์คือ นำพจน์ก่อนหน้าคูณ 2 แล้วบวกด้วย 1\n• (4 × 2) + 1 = 9\n• (9 × 2) + 1 = 19\n• (19 × 2) + 1 = 39\n• (39 × 2) + 1 = 79\nดังนั้นพจน์ถัดไปคือ (79 × 2) + 1 = 159'
+            },
+            {
+                id: 'ana_02',
+                subject: 'analytical',
+                topic: 'อนุกรมตัวเลข',
+                question: 'จงหาจำนวนถัดไปของอนุกรม: 2, 6, 12, 20, 30, ...',
+                choices: ['40', '42', '44', '48'],
+                answer: 1,
+                explanation: 'พิจารณาผลต่างระหว่างพจน์ที่อยู่ติดกัน:\n• 6 - 2 = 4\n• 12 - 6 = 6\n• 20 - 12 = 8\n• 30 - 20 = 10\nผลต่างเพิ่มขึ้นทีละ 2 ดังนั้นผลต่างถัดไปคือ 12 จะได้ 30 + 12 = 42 (หรือคิดจาก n(n+1) โดย n=6 คือ 6×7 = 42)'
+            },
+            {
+                id: 'ana_03',
+                subject: 'analytical',
+                topic: 'คณิตศาสตร์ทั่วไป',
+                question: 'ซื้อเสื้อมาตัวหนึ่งราคา 400 บาท ตั้งราคาขายไว้สูงกว่าทุน 50% แต่ตอนขายจริงลดราคาให้ผู้ซื้อ 20% จากราคาที่ตั้งไว้ ร้านค้าจะได้กำไรกี่บาท',
+                choices: ['60 บาท', '80 บาท', '100 บาท', '120 บาท'],
+                answer: 1,
+                explanation: '1. ทุน = 400 บาท\n2. ตั้งราคาขายสูงกว่าทุน 50% = 400 + (50/100 × 400) = 600 บาท\n3. ลดราคาให้ 20% จากราคาตั้งขาย = 600 × (80/100) = 480 บาท\n4. กำไรสุทธิ = ราคาขายจริง - ทุน = 480 - 400 = 80 บาท'
+            },
+            {
+                id: 'ana_04',
+                subject: 'analytical',
+                topic: 'คณิตศาสตร์ทั่วไป',
+                question: 'ในฟาร์มแห่งหนึ่งมีไก่และหมูรวมกัน 35 ตัว นับขารวมกันได้ทั้งหมด 94 ขา อยากทราบว่าในฟาร์มมีหมูกี่ตัว',
+                choices: ['12 ตัว', '15 ตัว', '20 ตัว', '23 ตัว'],
+                answer: 0,
+                explanation: 'ให้มีหมู x ตัว (หมูมี 4 ขา) และไก่ (35 - x) ตัว (ไก่มี 2 ขา)\nตั้งสมการ: 4x + 2(35 - x) = 94\n4x + 70 - 2x = 94\n2x = 24 → x = 12 ตัว (มีหมู 12 ตัว และไก่ 23 ตัว)'
+            },
+            {
+                id: 'ana_05',
+                subject: 'analytical',
+                topic: 'คณิตศาสตร์ทั่วไป',
+                question: 'ท่อน้ำ A เปิดน้ำเข้าถังเต็มใบใช้เวลา 6 ชั่วโมง ส่วนท่อ B เปิดน้ำเข้าถังใบเดียวกันเต็มใช้เวลา 12 ชั่วโมง หากเปิดทั้งสองท่อพร้อมกันจะใช้เวลากี่ชั่วโมงน้ำจึงจะเต็มถัง',
+                choices: ['3 ชั่วโมง', '4 ชั่วโมง', '5 ชั่วโมง', '9 ชั่วโมง'],
+                answer: 1,
+                explanation: 'สูตรการทำงานร่วมกัน: (A × B) / (A + B)\nแทนค่า: (6 × 12) / (6 + 12) = 72 / 18 = 4 ชั่วโมง'
+            },
+            {
+                id: 'ana_06',
+                subject: 'analytical',
+                topic: 'เงื่อนไขสัญลักษณ์',
+                question: 'กำหนดให้ A > B = C ≥ D และ C < E (ทุกตัวอักษรมีค่ามากกว่า 0)\nข้อสรุปที่ 1: A > D\nข้อสรุปที่ 2: E > B\nข้อใดถูกต้อง',
+                choices: ['ข้อสรุปทั้งสองเป็นจริง', 'ข้อสรุปทั้งสองไม่เป็นจริง', 'ข้อสรุปทั้งสองไม่แน่ชัด', 'ข้อสรุปทั้งสองแตกต่างกัน'],
+                answer: 0,
+                explanation: '• ข้อสรุปที่ 1: จาก A > B = C ≥ D จะได้ว่า A > D เป็นจริงเสมอ\n• ข้อสรุปที่ 2: จาก B = C และ C < E จะได้ว่า B < E หรือ E > B เป็นจริงเสมอ\nดังนั้นข้อสรุปทั้งสองเป็นจริง'
+            },
+            {
+                id: 'ana_07',
+                subject: 'analytical',
+                topic: 'เงื่อนไขสัญลักษณ์',
+                question: 'กำหนดให้ 2P ≤ Q < R และ S > Q (ทุกตัวอักษรมีค่ามากกว่า 0)\nข้อสรุปที่ 1: R > S\nข้อสรุปที่ 2: Q > P\nข้อใดถูกต้อง',
+                choices: ['ข้อสรุปทั้งสองเป็นจริง', 'ข้อสรุปทั้งสองไม่เป็นจริง', 'ข้อสรุปทั้งสองไม่แน่ชัด', 'ข้อสรุปทั้งสองแตกต่างกัน'],
+                answer: 3,
+                explanation: '• ข้อสรุปที่ 1: R > Q และ S > Q เชื่อมกันได้ R > Q < S เครื่องหมายสวนทางกัน จึง "ไม่แน่ชัด"\n• ข้อสรุปที่ 2: 2P ≤ Q แต่ P > 0 ดังนั้น P < 2P ≤ Q ทำให้ Q > P เป็น "จริง"\nเมื่อข้อสรุปหนึ่งไม่แน่ชัด และอีกข้อสรุปหนึ่งเป็นจริง จึงตอบว่าข้อสรุปทั้งสองแตกต่างกัน'
+            },
+            {
+                id: 'ana_08',
+                subject: 'analytical',
+                topic: 'ตรรกศาสตร์',
+                question: 'เหตุ: "ข้าราชการทุกคนต้องยึดมั่นในจริยธรรม" และ "นายสมชายเป็นข้าราชการ"\nข้อสรุปใดสมเหตุสมผล',
+                choices: ['ผู้ที่ยึดมั่นในจริยธรรมทุกคนเป็นข้าราชการ', 'นายสมชายต้องยึดมั่นในจริยธรรม', 'นายสมชายเป็นข้าราชการดีเด่น', 'ไม่มีข้อสรุปใดสมเหตุสมผล'],
+                answer: 1,
+                explanation: 'หลักการให้เหตุผลแบบนิรนัย: กลุ่มใหญ่คือ "ข้าราชการ" อยู่ในวงของ "ผู้ที่ยึดมั่นในจริยธรรม" เมื่อนายสมชายอยู่ในกลุ่มข้าราชการ ย่อมสรุปได้แน่นอนว่านายสมชายต้องยึดมั่นในจริยธรรม'
+            },
+            {
+                id: 'ana_09',
+                subject: 'analytical',
+                topic: 'ตรรกศาสตร์',
+                question: 'กำหนดให้ "ถ้าฝนตกหนัก แล้วการจราจรจะติดขัด" ข้อใดมีค่าความจริงสมมูลกับข้อความข้างต้น',
+                choices: ['ถ้าการจราจรติดขัด แล้วฝนตกหนัก', 'ถ้าฝนไม่ตกหนัก แล้วการจราจรจะไม่ติดขัด', 'ถ้าการจราจรไม่ติดขัด แสดงว่าฝนไม่ตกหนัก', 'ฝนตกหนัก และการจราจรไม่ติดขัด'],
+                answer: 2,
+                explanation: 'ประพจน์ "ถ้า P แล้ว Q" (P → Q) จะสมมูลกับแย้งสลับที่คือ "ถ้า ~Q แล้ว ~P" (~Q → ~P)\nนั่นคือ "ถ้าการจราจรไม่ติดขัด แสดงว่าฝนไม่ตกหนัก"'
+            },
+            {
+                id: 'ana_10',
+                subject: 'analytical',
+                topic: 'อุปมาอุปไมย',
+                question: 'เครื่องวัดอุณหภูมิ : ความร้อน :: _______ : _______',
+                choices: ['นาฬิกา : เข็มวินาที', 'บารอมิเตอร์ : ความกดอากาศ', 'เข็มทิศ : การเดินทาง', 'ตาชั่ง : ตลาดสด'],
+                answer: 1,
+                explanation: 'ความสัมพันธ์คือ "เครื่องมือวัด : สิ่งที่ถูกวัด"\nเครื่องวัดอุณหภูมิใช้วัดความร้อน เช่นเดียวกับ บารอมิเตอร์ใช้วัดความกดอากาศ'
+            },
+            {
+                id: 'ana_11',
+                subject: 'analytical',
+                topic: 'ภาษาไทย - การสะกดคำ',
+                question: 'คำในข้อใดสะกดถูกต้องทุกคำ',
+                choices: ['อนุญาต บิณฑบาต กะเพรา', 'อนุญาติ บิณฑบาตร กระเพรา', 'อนุญาต บิณฑบาตร กะเพรา', 'อนุญาติ บิณฑบาต กระเพรา'],
+                answer: 0,
+                explanation: '• อนุญาต (ไม่มีสระอิ)\n• บิณฑบาต (ไม่มี ร เรือ การันต์, บิณฑบาตร ใช้กับการตักบาตรของพระไม่ได้)\n• กะเพรา (ไม่มี ร เรือ)'
+            },
+            {
+                id: 'ana_12',
+                subject: 'analytical',
+                topic: 'ภาษาไทย - การใช้ภาษา',
+                question: 'ข้อใดใช้คำราชาศัพท์ได้ถูกต้อง',
+                choices: ['พระบาทสมเด็จพระเจ้าอยู่หัวทรงพระราชดำเนินไปยังศาลาศิริราช', 'สมเด็จพระกนิษฐาธิราชเจ้าฯ ทรงเสด็จพระราชดำเนินเปิดงาน', 'พระบาทสมเด็จพระเจ้าอยู่หัวเสด็จพระราชดำเนินไปทรงเปิดอาคาร', 'พระบรมวงศานุวงศ์ทรงพระดำเนินเยี่ยมราษฎร'],
+                answer: 2,
+                explanation: 'คำว่า "เสด็จพระราชดำเนิน" เป็นคำกริยาราชาศัพท์อยู่แล้ว ห้ามใช้คำว่า "ทรง" นำหน้า ส่วนคำว่า "เปิด" เป็นคำกริยาสามัญ จึงต้องใช้ "ทรง" นำหน้าเป็น "ทรงเปิด" ข้อ ค. จึงถูกต้องที่สุด'
+            },
+            {
+                id: 'ana_13',
+                subject: 'analytical',
+                topic: 'ภาษาไทย - การเรียงลำดับข้อความ',
+                question: 'จงเรียงลำดับข้อความต่อไปนี้ให้ได้ใจความสมบูรณ์\n(1) ส่งผลให้เกิดภาวะโลกร้อนอย่างรุนแรง\n(2) การเผาไหม้เชื้อเพลิงฟอสซิลในภาคอุตสาหกรรม\n(3) ดังนั้นทุกภาคส่วนจึงต้องร่วมมือกันลดการปล่อยคาร์บอน\n(4) ก่อให้เกิดก๊าซเรือนกระจกสะสมในชั้นบรรยากาศจำนวนมาก',
+                choices: ['(2) - (4) - (1) - (3)', '(2) - (1) - (4) - (3)', '(4) - (2) - (1) - (3)', '(1) - (4) - (2) - (3)'],
+                answer: 0,
+                explanation: 'ลำดับเหตุและผลที่ถูกต้อง:\nเริ่มจากสาเหตุ (2) การเผาไหม้เชื้อเพลิง → ผลขั้นต้น (4) ก่อให้เกิดก๊าซเรือนกระจก → ผลกระทบตามมา (1) ส่งผลให้เกิดภาวะโลกร้อน → สรุปทางออก (3) ดังนั้นทุกภาคส่วนจึงต้องร่วมมือกัน'
+            },
+            {
+                id: 'ana_14',
+                subject: 'analytical',
+                topic: 'ภาษาไทย - การอ่านจับใจความ',
+                question: 'ข้อความ: "การสื่อสารในยุคดิจิทัลช่วยให้ข้อมูลแพร่กระจายได้ในเสี้ยววินาที แต่ในขณะเดียวกัน ข่าวลวงก็สามารถสร้างความเข้าใจผิดในวงกว้างได้ง่ายเช่นกัน ผู้รับสารจึงต้องมีทักษะการรู้เท่าทันสื่อเป็นเกราะป้องกัน"\nสาระสำคัญของข้อความนี้คือข้อใด',
+                choices: ['เทคโนโลยีดิจิทัลทำให้ข่าวลวงหมดไป', 'การสื่อสารยุคใหม่มีข้อเสียมากกว่าข้อดี', 'ผู้รับสารยุคดิจิทัลจำเป็นต้องมีทักษะการรู้เท่าทันสื่อ', 'ข้อมูลในโลกออนไลน์เชื่อถือไม่ได้ทั้งหมด'],
+                answer: 2,
+                explanation: 'ประโยคสรุปใจความสำคัญ (Main Idea) อยู่ตอนท้ายข้อความ คือชี้ให้เห็นความจำเป็นที่ผู้รับสารต้องมีทักษะการรู้เท่าทันสื่อเพื่อรับมือกับข่าวลวง'
+            },
+            {
+                id: 'ana_15',
+                subject: 'analytical',
+                topic: 'ตารางและกราฟข้อมูล',
+                question: 'ปี 2568 หน่วยงานมีงบประมาณ 120 ล้านบาท เพิ่มขึ้นจากปี 2567 ร้อยละ 20 อยากทราบว่าในปี 2567 หน่วยงานมีงบประมาณกี่ล้านบาท',
+                choices: ['96 ล้านบาท', '100 ล้านบาท', '105 ล้านบาท', '110 ล้านบาท'],
+                answer: 1,
+                explanation: 'ให้ปี 2567 มีงบประมาณ X ล้านบาท\nปี 2568 เพิ่มขึ้น 20% คิดเป็น 120% ของปี 2567\nสมการ: (120 / 100) × X = 120\nX = (120 × 100) / 120 = 100 ล้านบาท'
+            },
+            {
+                id: 'ana_16',
+                subject: 'analytical',
+                topic: 'อนุกรมตัวเลข',
+                question: 'จงหาจำนวนถัดไปของอนุกรม: 2, 5, 10, 17, 26, ...',
+                choices: ['35', '36', '37', '39'],
+                answer: 2,
+                explanation: 'หาผลต่างระหว่างตัวเลขแต่ละพจน์:\n• 5 - 2 = 3\n• 10 - 5 = 5\n• 17 - 10 = 7\n• 26 - 17 = 9\nผลต่างเพิ่มขึ้นทีละ 2 ดังนั้นผลต่างถัดไปคือ 11 พจน์ถัดไปจึงเท่ากับ 26 + 11 = 37 (หรือคิดจาก n² + 1 โดย n=6 คือ 36 + 1 = 37)'
+            },
+            {
+                id: 'ana_17',
+                subject: 'analytical',
+                topic: 'เงื่อนไขสัญลักษณ์',
+                question: 'กำหนดให้ A > B ≥ C = D < E (ทุกตัวอักษรมีค่ามากกว่า 0)\nข้อสรุปที่ 1: A > C\nข้อสรุปที่ 2: A > E\nข้อใดถูกต้อง',
+                choices: ['ข้อสรุปทั้งสองเป็นจริง', 'ข้อสรุปทั้งสองไม่เป็นจริง', 'ข้อสรุปทั้งสองไม่แน่ชัด', 'ข้อสรุปทั้งสองแตกต่างกัน'],
+                answer: 3,
+                explanation: '• ข้อสรุปที่ 1: จาก A > B ≥ C เครื่องหมายไปในทิศทางเดียวกันและมี > อยู่ด้วย ดังนั้น A > C เป็น "จริง"\n• ข้อสรุปที่ 2: ระหว่าง A กับ E มีเครื่องหมายสวนทางกันตรง D < E ทำให้ไม่สามารถสรุปได้ จึง "ไม่แน่ชัด"\nเมื่อข้อสรุปหนึ่งจริงและอีกข้อไม่แน่ชัด จึงตอบว่าข้อสรุปทั้งสองแตกต่างกัน'
+            },
+            {
+                id: 'ana_18',
+                subject: 'analytical',
+                topic: 'อุปมาอุปไมย',
+                question: 'จมูก : ใบหน้า :: _______ : _______',
+                choices: ['แขน : มือ', 'ลูกบิด : ประตู', 'ถนน : สะพาน', 'ต้นไม้ : ใบไม้'],
+                answer: 1,
+                explanation: 'ความสัมพันธ์คือ "สิ่งที่เป็นส่วนยื่นออกมาจากโครงสร้างหลัก" โดยจมูกยื่นออกมาจากใบหน้า เช่นเดียวกับ ลูกบิดยื่นออกมาจากประตู'
+            },
+            {
+                id: 'ana_19',
+                subject: 'analytical',
+                topic: 'อุปมาอุปไมย',
+                question: 'ใจบุญ : ความดี :: ใจบาป : _______',
+                choices: ['ทำบุญ', 'โจรปล้น', 'ความเลวร้าย', 'นักร้อง'],
+                answer: 2,
+                explanation: 'ความสัมพันธ์คือ "ลักษณะนิสัย : สิ่งที่แสดงออกหรือผลลัพธ์จากนิสัยนั้น"\nคนใจบุญจะกระทำความดี ส่วนคนใจบาปจะกระทำความเลวร้าย'
+            },
+            {
+                id: 'ana_20',
+                subject: 'analytical',
+                topic: 'เงื่อนไขภาษา',
+                question: 'มีคนเลือกซื้อสินค้า 3 คน ได้แก่ A, B และ C ซื้อสินค้าคนละ 1 ชนิด (กระเป๋า, รองเท้า, ลิปสติก) ไม่ซ้ำกัน\n• A ไม่ชอบกระเป๋า และไม่ได้ซื้อลิปสติก\n• B ไม่ได้ซื้อรองเท้า และซื้อสินค้าที่ C ไม่ได้เลือก (C เลือกลิปสติก)\nอยากทราบว่าใครเป็นผู้ซื้อ "รองเท้า"',
+                choices: ['A', 'B', 'C', 'สรุปไม่ได้แน่ชัด'],
+                answer: 0,
+                explanation: '• จากเงื่อนไขแรก A ไม่ชอบกระเป๋า และไม่ได้ซื้อลิปสติก ดังนั้น A ต้องซื้อ "รองเท้า" เท่านั้น\n• B ซื้อกระเป๋า และ C ซื้อลิปสติก'
+            },
+            {
+                id: 'ana_21',
+                subject: 'analytical',
+                topic: 'ภาษาไทย - การใช้ภาษา',
+                question: 'ข้อใดใช้คำเชื่อมประโยคได้ถูกต้องตามหลักภาษาไทยและไม่ซ้ำซ้อน',
+                choices: [
+                    'แม้ว่าเขาจะมีความพยายามอย่างมาก แต่ผลงานของเขาก็ยังไม่ประสบความสำเร็จ',
+                    'เนื่องจากอากาศเปลี่ยนแปลงบ่อย ดังนั้นคุณจึงควรดูแลสุขภาพให้แข็งแรง',
+                    'เพราะว่าเธอเป็นคนขยันทำงานหนัก ส่งผลให้เธอจึงสอบผ่าน',
+                    'ถึงแม้ฝนจะตกหนักอย่างไรก็ตาม แต่การแข่งขันก็ยังคงดำเนินต่อไป'
+                ],
+                answer: 0,
+                explanation: '• ข้อ ก. ใช้คู่คำเชื่อม "แม้ว่า... แต่..." ได้ถูกต้องตามหลักไวยากรณ์\n• ข้อ ข. "เนื่องจาก... ดังนั้น... จึง..." ซ้ำซ้อน ควรใช้ "เนื่องจาก... จึง..."\n• ข้อ ค. "เพราะว่า... ส่งผลให้... จึง..." ซ้ำซ้อน\n• ข้อ ง. "ถึงแม้... อย่างไรก็ตาม... แต่..." มีคำเชื่อมขัดแย้งซ้อนกัน'
+            },
+            {
+                id: 'ana_22',
+                subject: 'analytical',
+                topic: 'คณิตศาสตร์ทั่วไป',
+                question: 'โอเปอเรชัน (Operation): กำหนดให้ 3 * 5 = 16 และ 4 * 6 = 20 จงหาค่าของ 5 * 7',
+                choices: ['22', '24', '26', '35'],
+                answer: 1,
+                explanation: 'สังเกตความสัมพันธ์ A * B = (A + B) × 2\n• 3 * 5 = (3 + 5) × 2 = 8 × 2 = 16\n• 4 * 6 = (4 + 6) × 2 = 10 × 2 = 20\nดังนั้น 5 * 7 = (5 + 7) × 2 = 12 × 2 = 24'
+            },
+
+            // --- วิชาที่ 2: ภาษาอังกฤษ (16 ข้อ) ---
+            {
+                id: 'eng_01',
+                subject: 'english',
+                topic: 'Conversation',
+                question: 'At the office:\nMalee: "Could you please help me proofread this proposal before I send it to the director?"\nSomchai: "________ I have some free time right now."',
+                choices: ['Never mind.', 'By all means.', 'It doesn’t matter.', 'You’re welcome.'],
+                answer: 1,
+                explanation: '"By all means." แปลว่า "ได้เลย / ยินดีอย่างยิ่ง" เป็นสำนวนตอบรับคำขอร้องอย่างสุภาพ ส่วน Never mind แปลว่า ไม่เป็นไร (ใช้เมื่อมีคนขอโทษ)'
+            },
+            {
+                id: 'eng_02',
+                subject: 'english',
+                topic: 'Conversation',
+                question: 'Receptionist: "Good morning, Ministry of Digital Economy. How may I direct your call?"\nCaller: "Hello. ________ to the Human Resources Department, please."',
+                choices: ['I’d like to be put through', 'I’m calling off', 'Hold on a second', 'Hang up the phone'],
+                answer: 0,
+                explanation: 'สำนวน "put someone through (to...)" ในการสนทนาทางโทรศัพท์ แปลว่า โอนสายไปยังแผนกหรือบุคคลที่ต้องการติดต่อ'
+            },
+            {
+                id: 'eng_03',
+                subject: 'english',
+                topic: 'Grammar & Structure',
+                question: 'Neither the manager nor the employees ________ aware of the sudden change in the meeting schedule.',
+                choices: ['is', 'was', 'were', 'has been'],
+                answer: 2,
+                explanation: 'โครงสร้าง Neither A nor B กริยาจะผันตามประธานตัวหลัง (B) ในที่นี้คือ "the employees" ซึ่งเป็นพหูพจน์ จึงใช้กริยาพหูพจน์คือ "were"'
+            },
+            {
+                id: 'eng_04',
+                subject: 'english',
+                topic: 'Grammar & Structure',
+                question: 'If the committee ________ the budget earlier, the project would have been completed on time.',
+                choices: ['approves', 'approved', 'had approved', 'would approve'],
+                answer: 2,
+                explanation: 'เป็นประโยคเงื่อนไขแบบที่ 3 (If-Clause Type 3) ใช้กับเหตุการณ์สมมติในอดีต โครงสร้างคือ If + S + had + V.3, S + would have + V.3 จึงตอบ "had approved"'
+            },
+            {
+                id: 'eng_05',
+                subject: 'english',
+                topic: 'Grammar & Structure',
+                question: 'All applicants are required ________ their academic transcripts along with the application form.',
+                choices: ['submit', 'submitting', 'to submit', 'submitted'],
+                answer: 2,
+                explanation: 'โครงสร้าง Passive Voice ของ require คือ "be required + to + V.infinitive" (ถูกกำหนดให้ต้องทำ...) จึงตอบ "to submit"'
+            },
+            {
+                id: 'eng_06',
+                subject: 'english',
+                topic: 'Vocabulary',
+                question: 'The government launched a new campaign to ________ public awareness about cybersecurity threats.',
+                choices: ['enhance', 'postpone', 'neglect', 'abolish'],
+                answer: 0,
+                explanation: '• enhance (v.) = ส่งเสริม, เพิ่มพูน (เหมาะสมกับบริบทการสร้างความตระหนักรู้)\n• postpone = เลื่อนออกไป\n• neglect = ละเลย\n• abolish = ยกเลิก'
+            },
+            {
+                id: 'eng_07',
+                subject: 'english',
+                topic: 'Vocabulary',
+                question: 'Due to the ________ weather conditions, all domestic flights at the airport were delayed for three hours.',
+                choices: ['favorable', 'adverse', 'consistent', 'trivial'],
+                answer: 1,
+                explanation: '• adverse (adj.) = เลวร้าย, ไม่เอื้ออำนวย (adverse weather conditions = สภาพอากาศเลวร้าย)\n• favorable = เอื้ออำนวย\n• consistent = สม่ำเสมอ\n• trivial = เล็กน้อย'
+            },
+            {
+                id: 'eng_08',
+                subject: 'english',
+                topic: 'Vocabulary',
+                question: 'Civil servants must perform their duties with ________ and avoid any conflict of interest.',
+                choices: ['integrity', 'hesitation', 'arrogance', 'prejudice'],
+                answer: 0,
+                explanation: '• integrity (n.) = ความซื่อสัตย์สุจริตและยึดมั่นในคุณธรรม\n• hesitation = ความลังเล\n• arrogance = ความหยิ่งยโส\n• prejudice = อคติ'
+            },
+            {
+                id: 'eng_09',
+                subject: 'english',
+                topic: 'Reading Comprehension',
+                question: 'Read the notice:\n"Notice: The main server will undergo scheduled maintenance this Saturday from 10:00 PM to 4:00 AM. During this period, the e-Service portal will be temporarily unavailable. We apologize for any inconvenience."\nWhat is the purpose of this notice?',
+                choices: ['To announce a permanent shutdown of the portal', 'To inform users about a temporary system downtime', 'To recruit new IT maintenance staff', 'To introduce a new e-Service feature'],
+                answer: 1,
+                explanation: 'ประกาศแจ้งว่าเซิร์ฟเวอร์หลักจะปิดปรับปรุงตามกำหนดการในวันเสาร์ ทำให้ระบบ e-Service ไม่สามารถใช้งานได้ชั่วคราว (temporarily unavailable) จึงตรงกับข้อ B'
+            },
+            {
+                id: 'eng_10',
+                subject: 'english',
+                topic: 'Reading Comprehension',
+                question: 'Read the passage:\n"Remote work has become increasingly common in modern organizations. While it offers employees greater flexibility and saves commuting time, managers often face challenges in maintaining team collaboration and monitoring productivity."\nAccording to the passage, what is a drawback of remote work?',
+                choices: ['Employees spend more time commuting.', 'Organizations must rent larger offices.', 'It can be harder to maintain teamwork.', 'Employees have less flexibility in their schedules.'],
+                answer: 2,
+                explanation: 'เนื้อความระบุว่าข้อท้าทาย (challenges/drawback) ของการทำงานทางไกลคือการรักษาความร่วมมือกันในทีม (maintaining team collaboration) และการติดตามประสิทธิภาพการทำงาน'
+            },
+            {
+                id: 'eng_11',
+                subject: 'english',
+                topic: 'Conversation',
+                question: 'In an office, John wants to ask a colleague to help him review a report.\nJohn: "Do you mind looking over this report for me?"\nColleague: "________ Here, let me see it."',
+                choices: ['Yes, I do.', 'Not at all.', 'Yes, please.', 'No, thank you.'],
+                answer: 1,
+                explanation: 'คำถาม "Do you mind...?" แปลว่า "คุณจะรังเกียจไหมถ้า..." หากยินดีช่วยจะต้องตอบปฏิเสธความรังเกียจว่า "Not at all." (ไม่รังเกียจเลย / ยินดี)'
+            },
+            {
+                id: 'eng_12',
+                subject: 'english',
+                topic: 'Grammar & Structure',
+                question: 'If the management ________ about the new policy earlier, they would have informed the employees.',
+                choices: ['know', 'knew', 'had known', 'would know'],
+                answer: 2,
+                explanation: 'ประโยคเงื่อนไขแบบที่ 3 (Third Conditional) โครงสร้าง: If + S + had + V.3, S + would have + V.3 ดังนั้นจึงตอบ "had known"'
+            },
+            {
+                id: 'eng_13',
+                subject: 'english',
+                topic: 'Vocabulary',
+                question: 'The company decided to ________ its budget for research and development to create innovative products.',
+                choices: ['reduce', 'increase', 'ignore', 'postpone'],
+                answer: 1,
+                explanation: 'จากบริบท "เพื่อสร้างสรรค์ผลิตภัณฑ์นวัตกรรมใหม่ๆ" จึงต้องตัดสินใจ "เพิ่ม (increase)" งบประมาณด้านการวิจัยและพัฒนา\n• reduce = ลดลง, ignore = เพิกเฉย, postpone = เลื่อนออกไป'
+            },
+            {
+                id: 'eng_14',
+                subject: 'english',
+                topic: 'Vocabulary',
+                question: 'Due to the heavy rain, the flight to Chiang Mai was ________ for two hours.',
+                choices: ['cancelled', 'delayed', 'accelerated', 'delivered'],
+                answer: 1,
+                explanation: '• delayed = ถูกเลื่อนเวลาออกไป / ล่าช้า (สอดคล้องกับ "for two hours")\n• cancelled = ยกเลิก\n• accelerated = เร่งความเร็ว\n• delivered = จัดส่ง'
+            },
+            {
+                id: 'eng_15',
+                subject: 'english',
+                topic: 'Reading Comprehension',
+                question: 'Read the passage:\n"Bangkok Metropolitan Administration (BMA) has announced a new initiative to reduce plastic waste in public markets. Starting next month, all vendors will be prohibited from using single-use plastic bags. Instead, they are encouraged to use eco-friendly materials, such as paper bags or cloth bags, to help protect the environment."\nWhat is the main purpose of the new initiative by the BMA?',
+                choices: ['To increase the number of public markets', 'To reduce plastic waste in public markets', 'To ban all types of shopping in Bangkok', 'To promote the sale of plastic bags'],
+                answer: 1,
+                explanation: 'ประโยคแรกของบทความระบุชัดเจนว่า "...announced a new initiative to reduce plastic waste in public markets." (เพื่อลดขยะพลาสติกในตลาดสดสาธารณะ)'
+            },
+            {
+                id: 'eng_16',
+                subject: 'english',
+                topic: 'Reading Comprehension',
+                question: 'Based on the BMA plastic waste passage, what are vendors encouraged to use instead of single-use plastic bags?',
+                choices: ['Plastic containers', 'Paper or cloth bags', 'Foam boxes', 'Heavy boxes'],
+                answer: 1,
+                explanation: 'ประโยคสุดท้ายระบุว่า "...encouraged to use eco-friendly materials, such as paper bags or cloth bags..." (ถุงกระดาษหรือถุงผ้า)'
+            },
+
+            // --- วิชาที่ 3: ความรู้และลักษณะการเป็นข้าราชการที่ดี (18 ข้อ) ---
+            {
+                id: 'law_01',
+                subject: 'law',
+                topic: 'ระเบียบบริหารราชการแผ่นดิน',
+                question: 'ตาม พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน พ.ศ. 2534 การจัดระเบียบบริหารราชการส่วนกลาง แบ่งออกเป็นกี่ระดับหลัก',
+                choices: ['2 ระดับ (กระทรวง, กรม)', '3 ระดับ (สำนักนายกรัฐมนตรี, กระทรวง/ทบวง, กรม)', '4 ระดับ (สำนักนายกฯ, กระทรวง, ทบวง, กอง)', '5 ระดับ'],
+                answer: 1,
+                explanation: 'มาตรา 7 แห่ง พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน พ.ศ. 2534 กำหนดให้จัดระเบียบบริหารราชการส่วนกลางดังนี้:\n1. สำนักนายกรัฐมนตรี\n2. กระทรวง หรือทบวงซึ่งมีฐานะเทียบเท่ากระทรวง\n3. ทบวงซึ่งสังกัดสำนักนายกรัฐมนตรีหรือกระทรวง\n4. กรม หรือส่วนราชการที่เรียกชื่ออย่างอื่นและมีฐานะเป็นกรม'
+            },
+            {
+                id: 'law_02',
+                subject: 'law',
+                topic: 'ระเบียบบริหารราชการแผ่นดิน',
+                question: 'ข้อใดมีฐานะเป็น "นิติบุคคล" ตามกฎหมายว่าด้วยระเบียบบริหารราชการแผ่นดิน',
+                choices: ['กอง และ สำนัก', 'สำนักนายกรัฐมนตรี, กระทรวง, ทบวง, กรม และจังหวัด', 'อำเภอ และ ตำบล', 'หมู่บ้าน และ กิ่งอำเภอ'],
+                answer: 1,
+                explanation: 'ส่วนราชการที่มีฐานะเป็นนิติบุคคล ได้แก่ สำนักนายกรัฐมนตรี, กระทรวง, ทบวง, กรม และจังหวัด (ส่วนอำเภอ ตำบล หมู่บ้าน กอง ไม่เป็นนิติบุคคล)'
+            },
+            {
+                id: 'law_03',
+                subject: 'law',
+                topic: 'ระเบียบบริหารราชการแผ่นดิน',
+                question: 'การตั้ง ยุบ และเปลี่ยนแปลงเขตจังหวัด ให้ตราเป็นกฎหมายในระดับใด',
+                choices: ['พระราชบัญญัติ', 'พระราชกำหนด', 'พระราชกฤษฎีกา', 'กฎกระทรวง'],
+                answer: 0,
+                explanation: '• ตั้ง ยุบ เปลี่ยนแปลงเขต "จังหวัด" → ตราเป็น พระราชบัญญัติ (พ.ร.บ.)\n• ตั้ง ยุบ เปลี่ยนแปลงเขต "อำเภอ" → ตราเป็น พระราชกฤษฎีกา (พ.ร.ฎ.)\n• ตั้ง ยุบ เปลี่ยนแปลงเขต "ตำบล/หมู่บ้าน" → ทำเป็น ประกาศกระทรวงมหาดไทย'
+            },
+            {
+                id: 'law_04',
+                subject: 'law',
+                topic: 'หลักการบริหารกิจการบ้านเมืองที่ดี',
+                question: 'ตาม พ.ร.ฎ. ว่าด้วยหลักเกณฑ์และวิธีการบริหารกิจการบ้านเมืองที่ดี พ.ศ. 2546 การบริหารราชการเพื่อให้เกิด "ประโยชน์สุขของประชาชน" หมายถึงข้อใดเป็นสำคัญ',
+                choices: ['การเพิ่มงบประมาณให้ทุกหน่วยงานเท่ากัน', 'การทำให้ประชาชนมีความผาสุกและมีความเป็นอยู่ที่ดี มีความสงบและปลอดภัยในสังคม', 'การขยายอัตรากำลังข้าราชการให้ครอบคลุมทุกพื้นที่', 'การสร้างรายได้เข้ารัฐให้มากที่สุด'],
+                answer: 1,
+                explanation: 'มาตรา 7 ระบุว่า การบริหารราชการเพื่อประโยชน์สุขของประชาชน หมายถึง การปฏิบัติราชการที่มีเป้าหมายเพื่อให้เกิดความผาสุกและความเป็นอยู่ที่ดีของประชาชน ความสงบและปลอดภัยของสังคมส่วนรวม ตลอดจนประโยชน์สูงสุดของประเทศ'
+            },
+            {
+                id: 'law_05',
+                subject: 'law',
+                topic: 'หลักการบริหารกิจการบ้านเมืองที่ดี',
+                question: 'ส่วนราชการต้องจัดทำแผนปฏิบัติราชการให้สอดคล้องกับแผนใดเป็นลำดับแรก',
+                choices: ['แผนพัฒนาเศรษฐกิจและสังคมแห่งชาติ', 'ยุทธศาสตร์ชาติ', 'แผนแม่บทการปฏิรูปประเทศ', 'นโยบายของปลัดกระทรวง'],
+                answer: 1,
+                explanation: 'ตาม พ.ร.ฎ. ว่าด้วยหลักเกณฑ์และวิธีการบริหารกิจการบ้านเมืองที่ดี (ฉบับที่ 2) พ.ศ. 2562 ส่วนราชการต้องจัดทำแผนปฏิบัติราชการระยะ 5 ปี ให้สอดคล้องกับ "ยุทธศาสตร์ชาติ" แผนแม่บท แผนการปฏิรูปประเทศ และนโยบายของคณะรัฐมนตรี'
+            },
+            {
+                id: 'law_06',
+                subject: 'law',
+                topic: 'หลักการบริหารกิจการบ้านเมืองที่ดี',
+                question: 'เมื่อส่วนราชการได้รับคำถามหรือข้อร้องเรียนจากประชาชนเกี่ยวกับการปฏิบัติราชการ ต้องตอบชี้แจงให้แล้วเสร็จภายในกี่วัน',
+                choices: ['ภายใน 7 วัน', 'ภายใน 15 วัน', 'ภายใน 30 วัน', 'ภายใน 45 วัน'],
+                answer: 1,
+                explanation: 'ตามมาตรา 38 แห่ง พ.ร.ฎ. ว่าด้วยหลักเกณฑ์และวิธีการบริหารกิจการบ้านเมืองที่ดี พ.ศ. 2546 ส่วนราชการต้องตอบคำถามหรือแจ้งให้ทราบถึงผลการดำเนินการภายใน 15 วัน'
+            },
+            {
+                id: 'law_07',
+                subject: 'law',
+                topic: 'วิธีปฏิบัติราชการทางปกครอง',
+                question: 'ข้อใดต่อไปนี้ "ไม่ใช่" คำสั่งทางปกครอง ตาม พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง พ.ศ. 2539',
+                choices: ['คำสั่งอนุมัติใบอนุญาตขับรถยนต์', 'คำสั่งลงโทษทางวินัยไล่ข้าราชการออกจากราชการ', 'การออกกฎกระทรวงกำหนดอัตราค่าธรรมเนียม', 'คำสั่งเพิกถอนใบอนุญาตก่อสร้างอาคาร'],
+                answer: 2,
+                explanation: 'คำสั่งทางปกครองเป็นการใช้อำนาจทางปกครองที่มีผลกระทบต่อสถานภาพของสิทธิหรือหน้าที่ของ "บุคคลเฉพาะราย" ส่วน "กฎกระทรวง" มีผลใช้บังคับเป็นการทั่วไป จึงจัดเป็น "กฎ" ไม่ใช่คำสั่งทางปกครอง'
+            },
+            {
+                id: 'law_08',
+                subject: 'law',
+                topic: 'วิธีปฏิบัติราชการทางปกครอง',
+                question: 'โดยทั่วไป คู่กรณีที่ไม่เห็นด้วยกับคำสั่งทางปกครอง ต้องยื่นอุทธรณ์คำสั่งทางปกครองต่อเจ้าหน้าที่ผู้ทำคำสั่งภายในกี่วันนับแต่วันที่ได้รับแจ้งคำสั่ง',
+                choices: ['ภายใน 7 วัน', 'ภายใน 15 วัน', 'ภายใน 30 วัน', 'ภายใน 60 วัน'],
+                answer: 1,
+                explanation: 'มาตรา 44 แห่ง พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง พ.ศ. 2539 กำหนดให้ยื่นอุทธรณ์คำสั่งทางปกครองต่อเจ้าหน้าที่ผู้ทำคำสั่งทางปกครองภายใน 15 วันนับแต่วันที่ตนได้รับแจ้งคำสั่งดังกล่าว'
+            },
+            {
+                id: 'law_09',
+                subject: 'law',
+                topic: 'ความรับผิดทางละเมิดของเจ้าหน้าที่',
+                question: 'กรณีเจ้าหน้าที่กระทำละเมิดในการปฏิบัติหน้าที่และทำให้เอกชนได้รับความเสียหาย ผู้เสียหายต้องฟ้องร้องหน่วยงานใด',
+                choices: ['ฟ้องเจ้าหน้าที่ผู้กระทำละเมิดโดยตรง', 'ฟ้องหน่วยงานของรัฐที่เจ้าหน้าที่นั้นสังกัด', 'ฟ้องทั้งเจ้าหน้าที่และหน่วยงานของรัฐเป็นจำเลยร่วม', 'ฟ้องผู้บังคับบัญชาของเจ้าหน้าที่'],
+                answer: 1,
+                explanation: 'มาตรา 5 แห่ง พ.ร.บ. ความรับผิดทางละเมิดของเจ้าหน้าที่ พ.ศ. 2539 กำหนดให้หน่วยงานของรัฐต้องรับผิดต่อผู้เสียหายในผลแห่งละเมิดที่เจ้าหน้าที่ของตนได้กระทำในการปฏิบัติหน้าที่ ผู้เสียหายจึงต้องฟ้อง "หน่วยงานของรัฐ" โดยตรง ห้ามฟ้องเจ้าหน้าที่'
+            },
+            {
+                id: 'law_10',
+                subject: 'law',
+                topic: 'ประมวลจริยธรรมข้าราชการ',
+                question: 'ตาม พ.ร.บ. มาตรฐานทางจริยธรรม พ.ศ. 2562 ข้อใดกล่าวถึงมาตรฐานทางจริยธรรมของเจ้าหน้าที่ของรัฐได้ถูกต้องที่สุด',
+                choices: ['ยึดมั่นในสถาบันหลักของประเทศ ซื่อสัตย์สุจริต กล้าตัดสินใจและกระทำในสิ่งที่ถูกต้องชอบธรรม', 'มุ่งเน้นผลสำเร็จของงานโดยไม่คำนึงถึงขั้นตอนทางกฎหมาย', 'รักษาผลประโยชน์ของหน่วยงานเหนือกว่าประโยชน์ส่วนรวม', 'ปฏิบัติตามคำสั่งของผู้บังคับบัญชาทุกกรณีแม้ขัดต่อกฎหมาย'],
+                answer: 0,
+                explanation: 'มาตรา 5 แห่ง พ.ร.บ. มาตรฐานทางจริยธรรม พ.ศ. 2562 กำหนดมาตรฐานทางจริยธรรม 7 ข้อ ได้แก่ 1.ยึดมั่นในสถาบันหลัก 2.ซื่อสัตย์สุจริต 3.กล้าตัดสินใจและกระทำในสิ่งที่ถูกต้องชอบธรรม 4.คิดถึงประโยชน์ส่วนรวมมากกว่าประโยชน์ส่วนตัว 5.มุ่งผลสัมฤทธิ์ของงาน 6.ปฏิบัติหน้าที่อย่างเป็นธรรมไม่เลือกปฏิบัติ 7.ดำรงตนเป็นแบบอย่างที่ดี'
+            },
+            {
+                id: 'law_11',
+                subject: 'law',
+                topic: 'ประมวลกฎหมายอาญา (ความผิดต่อตำแหน่งหน้าที่)',
+                question: 'เจ้าพนักงานเรียก รับ หรือยอมจะรับทรัพย์สินหรือประโยชน์อื่นใดสำหรับตนเองหรือผู้อื่นโดยมิชอบ เพื่อกระทำการหรือไม่กระทำการอย่างใดในตำแหน่ง ถือเป็นความผิดฐานใด',
+                choices: ['ความผิดฐานยักยอกทรัพย์', 'ความผิดฐานเป็นเจ้าพนักงานปฏิบัติหน้าที่โดยมิชอบ (มาตรา 157)', 'ความผิดฐานเป็นเจ้าพนักงานเรียกรับสินบน (มาตรา 149)', 'ความผิดฐานฉ้อโกงประชาชน'],
+                answer: 2,
+                explanation: 'ตามประมวลกฎหมายอาญา มาตรา 149 ผู้ใดเป็นเจ้าพนักงาน สมาชิกสภานิติบัญญัติฯ เรียก รับ หรือยอมจะรับทรัพย์สินหรือประโยชน์อื่นใดสำหรับตนเองหรือผู้อื่นโดยมิชอบ เพื่อกระทำการหรือไม่กระทำการอย่างใดในตำแหน่ง มีความผิดฐานเรียกรับสินบน'
+            },
+            {
+                id: 'law_12',
+                subject: 'law',
+                topic: 'ระเบียบบริหารราชการแผ่นดิน',
+                question: 'ในกรณีที่รัฐมนตรีว่าการกระทรวงไม่อยู่ หรือไม่อาจปฏิบัติราชการได้ ใครจะเป็นผู้รักษาราชการแทนเป็นลำดับแรก',
+                choices: ['รัฐมนตรีช่วยว่าการกระทรวง (ถ้ามี)', 'ปลัดกระทรวง', 'รองนายกรัฐมนตรีที่นายกรัฐมนตรีมอบหมาย', 'อธิบดีกรมที่อาวุโสสูงสุด'],
+                answer: 0,
+                explanation: 'ตาม พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน พ.ศ. 2534 เมื่อรัฐมนตรีว่าการกระทรวงไม่อยู่หรือไม่อาจปฏิบัติราชการได้ ให้ "รัฐมนตรีช่วยว่าการกระทรวง" เป็นผู้รักษาราชการแทนเป็นลำดับแรก หากไม่มีจึงให้ปลัดกระทรวงรักษาราชการแทน'
+            },
+            {
+                id: 'law_13',
+                subject: 'law',
+                topic: 'หลักการบริหารกิจการบ้านเมืองที่ดี',
+                question: 'ตาม พ.ร.ฎ. ว่าด้วยหลักเกณฑ์และวิธีการบริหารกิจการบ้านเมืองที่ดี พ.ศ. 2546 ข้อใด "ไม่ใช่" เป้าหมายหลักของการบริหารราชการ',
+                choices: [
+                    'เกิดผลสัมฤทธิ์ต่อภารกิจของรัฐ',
+                    'มีประสิทธิภาพและเกิดความคุ้มค่าในเชิงภารกิจของรัฐ',
+                    'ลดขั้นตอนการปฏิบัติงานเพื่อความสะดวกของข้าราชการเป็นหลัก',
+                    'มีการอำนวยความสะดวกและตอบสนองความต้องการของประชาชน'
+                ],
+                answer: 2,
+                explanation: 'เป้าหมายของการบริหารกิจการบ้านเมืองที่ดีตามมาตรา 6 มุ่งเน้นประโยชน์สุขและตอบสนองความต้องการของ "ประชาชน" เป็นสำคัญ ไม่ใช่เพื่อความสะดวกของตัวข้าราชการเป็นหลัก'
+            },
+            {
+                id: 'law_14',
+                subject: 'law',
+                topic: 'หลักการบริหารกิจการบ้านเมืองที่ดี',
+                question: 'ในแผนปฏิบัติราชการประจำปีของส่วนราชการ ตาม พ.ร.ฎ. บริหารกิจการบ้านเมืองที่ดี รายละเอียดในข้อใดมี "ความจำเป็นน้อยที่สุด" ที่ต้องระบุ',
+                choices: ['งบประมาณรายจ่ายที่จะต้องใช้', 'รายชื่อข้าราชการทั้งหมดในสังกัด', 'เป้าหมายและผลสัมฤทธิ์ของงาน', 'ระยะเวลาแล้วเสร็จของงาน'],
+                answer: 1,
+                explanation: 'มาตรา 9 กำหนดให้แผนปฏิบัติราชการต้องแสดงเป้าหมาย ผลสัมฤทธิ์ ระยะเวลาแล้วเสร็จ และประมาณการรายจ่าย แต่ไม่ต้องระบุรายชื่อข้าราชการทั้งหมดในสังกัด'
+            },
+            {
+                id: 'law_15',
+                subject: 'law',
+                topic: 'วิธีปฏิบัติราชการทางปกครอง',
+                question: 'หากคู่กรณีประสงค์จะคัดค้านกรรมการในคณะกรรมการที่มีอำนาจพิจารณาทางปกครองว่ามีสภาพร้ายแรงอันอาจทำให้การพิจารณาไม่เป็นกลาง ต้องยื่นคำคัดค้านภายในกี่วันนับแต่วันที่รู้ถึงเหตุนั้น',
+                choices: ['ภายใน 3 วัน', 'ภายใน 7 วัน', 'ภายใน 15 วัน', 'ภายใน 30 วัน'],
+                answer: 0,
+                explanation: 'ตามมาตรา 18 แห่ง พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง พ.ศ. 2539 คู่กรณีต้องทำเป็นหนังสือยื่นคัดค้านต่อเจ้าหน้าที่ภายใน 3 วันนับแต่วันที่รู้ถึงเหตุนั้น'
+            },
+            {
+                id: 'law_16',
+                subject: 'law',
+                topic: 'ประมวลจริยธรรมข้าราชการ',
+                question: 'ข้าราชการผู้หนึ่งพบว่ามีการทุจริตในหน่วยงานของตน แต่เกรงกลัวผู้บังคับบัญชาที่มีอิทธิพลจึงเลือกที่จะนิ่งเฉย พฤติกรรมดังกล่าวขัดต่อมาตรฐานทางจริยธรรมข้อใดมากที่สุด',
+                choices: ['การยึดมั่นในประโยชน์ส่วนรวม', 'การปฏิบัติหน้าที่อย่างเป็นธรรม', 'ความกล้าหาญทางจริยธรรม', 'การดำรงตนเป็นแบบอย่างที่ดี'],
+                answer: 2,
+                explanation: 'ความกล้าหาญทางจริยธรรม (Ethical Courage) คือการกล้ายืนหยัดกระทำในสิ่งที่ถูกต้องชอบธรรมและคัดค้านการทุจริตแม้เผชิญแรงกดดัน การนิ่งเฉยเพราะกลัวอิทธิพลจึงขัดต่อหลักนี้มากที่สุด'
+            },
+            {
+                id: 'law_17',
+                subject: 'law',
+                topic: 'ความรับผิดทางละเมิดของเจ้าหน้าที่',
+                question: 'หากเจ้าหน้าที่กระทำละเมิดด้วยความจงใจหรือประมาทเลินเล่ออย่างร้ายแรงต่อหน่วยงานของรัฐ หน่วยงานของรัฐมีสิทธิ "ไล่เบี้ย" (เรียกเงินคืน) จากเจ้าหน้าที่ภายในอายุความกี่ปี',
+                choices: ['ภายใน 1 ปี', 'ภายใน 2 ปี', 'ภายใน 5 ปี', 'ภายใน 10 ปี'],
+                answer: 1,
+                explanation: 'ตามมาตรา 8 และมาตรา 10 แห่ง พ.ร.บ. ความรับผิดทางละเมิดของเจ้าหน้าที่ พ.ศ. 2539 หน่วยงานของรัฐมีสิทธิเรียกให้เจ้าหน้าที่ชดใช้ค่าสินไหมทดแทน (สิทธิไล่เบี้ย) โดยมีอายุความ 2 ปีนับแต่วันที่หน่วยงานของรัฐรู้ถึงการละเมิดและรู้ตัวผู้จะพึงต้องใช้ค่าสินไหมทดแทน'
+            },
+            {
+                id: 'law_18',
+                subject: 'law',
+                topic: 'ระเบียบบริหารราชการแผ่นดิน',
+                question: 'การจัดตั้ง ยุบ หรือเปลี่ยนแปลงเขต "อำเภอ" ให้ตราเป็นกฎหมายในระดับใด',
+                choices: ['พระราชบัญญัติ', 'พระราชกฤษฎีกา', 'กฎกระทรวง', 'ประกาศกระทรวงมหาดไทย'],
+                answer: 1,
+                explanation: 'การตั้ง ยุบ และเปลี่ยนแปลงเขต "อำเภอ" ให้ตราเป็น "พระราชกฤษฎีกา" (ส่วนจังหวัดตราเป็น พ.ร.บ. และตำบล/หมู่บ้านทำเป็นประกาศกระทรวงมหาดไทย)'
+            }
+        ];
+
+        // ============================================================================
+        // 2. ข้อมูลหลักสูตรและเกณฑ์คะแนน ก.พ. ภาค ก.
+        // ============================================================================
+        const SUBJECT_INFO = {
+            analytical: {
+                id: 'analytical',
+                name: 'ความสามารถในการคิดวิเคราะห์',
+                shortName: 'คิดวิเคราะห์',
+                maxScore: 100,
+                passRate: { bachelor: 0.60, master: 0.65 },
+                color: 'blue',
+                icon: 'brain-circuit',
+                desc: 'อนุกรม คณิตศาสตร์ เงื่อนไขสัญลักษณ์ ตรรกศาสตร์ ภาษาไทย'
+            },
+            english: {
+                id: 'english',
+                name: 'วิชาภาษาอังกฤษ',
+                shortName: 'ภาษาอังกฤษ',
+                maxScore: 50,
+                passRate: { bachelor: 0.50, master: 0.50 },
+                color: 'emerald',
+                icon: 'languages',
+                desc: 'Conversation, Vocabulary, Grammar, Reading'
+            },
+            law: {
+                id: 'law',
+                name: 'ความรู้และลักษณะการเป็นข้าราชการที่ดี',
+                shortName: 'ข้าราชการที่ดี',
+                maxScore: 50,
+                passRate: { bachelor: 0.60, master: 0.60 },
+                color: 'amber',
+                icon: 'scale',
+                desc: 'ระเบียบบริหารราชการฯ ธรรมาภิบาล ป.ปกครอง จริยธรรม'
+            }
+        };
+
+        // ============================================================================
+        // 3. สถานะของแอปพลิเคชัน (State Management) และ LocalStorage
+        // ============================================================================
+        const STORAGE_KEYS = {
+            BANK: 'ocsc_question_bank_v1',
+            HISTORY: 'ocsc_exam_history_v1',
+            DEGREE: 'ocsc_user_degree_v1'
+        };
+
+        let state = {
+            currentRoute: 'home',
+            degree: localStorage.getItem(STORAGE_KEYS.DEGREE) || 'bachelor', // 'bachelor' | 'master'
+            questionBank: [],
+            history: [],
+            // สถานะการทำข้อสอบปัจจุบัน
+            session: null,
+            timerInterval: null,
+            isGeneratingAI: false
+        };
+
+        // โหลดข้อมูลจาก LocalStorage
+        function initData() {
+            try {
+                const savedBank = JSON.parse(localStorage.getItem(STORAGE_KEYS.BANK));
+                if (Array.isArray(savedBank) && savedBank.length >= INITIAL_QUESTIONS.length) {
+                    state.questionBank = savedBank;
+                } else {
+                    state.questionBank = [...INITIAL_QUESTIONS];
+                    localStorage.setItem(STORAGE_KEYS.BANK, JSON.stringify(state.questionBank));
+                }
+
+                const savedHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY));
+                state.history = Array.isArray(savedHistory) ? savedHistory : [];
+            } catch (e) {
+                state.questionBank = [...INITIAL_QUESTIONS];
+                state.history = [];
+            }
+            updateDegreeUI();
+        }
+
+        function saveBank() {
+            localStorage.setItem(STORAGE_KEYS.BANK, JSON.stringify(state.questionBank));
+        }
+
+        function saveHistory() {
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+        }
+
+        function setDegree(deg) {
+            state.degree = deg;
+            localStorage.setItem(STORAGE_KEYS.DEGREE, deg);
+            updateDegreeUI();
+            showToast(`เปลี่ยนเกณฑ์ประเมินผลเป็นระดับ ${deg === 'bachelor' ? 'ปวช. - ป.ตรี (60%/50%/60%)' : 'ป.โท (65%/50%/60%)'}`, 'info');
+            if (['home', 'mock-setup', 'dashboard', 'result'].includes(state.currentRoute)) {
+                render();
+            }
+        }
+
+        function updateDegreeUI() {
+            const btnBach = document.getElementById('deg-bachelor');
+            const btnMast = document.getElementById('deg-master');
+            if (state.degree === 'bachelor') {
+                btnBach.className = 'px-2.5 py-1 rounded-lg font-medium transition-all bg-amber-500 text-navy-900 shadow-sm';
+                btnMast.className = 'px-2.5 py-1 rounded-lg font-medium transition-all text-navy-200 hover:text-white';
+            } else {
+                btnMast.className = 'px-2.5 py-1 rounded-lg font-medium transition-all bg-amber-500 text-navy-900 shadow-sm';
+                btnBach.className = 'px-2.5 py-1 rounded-lg font-medium transition-all text-navy-200 hover:text-white';
+            }
+        }
+
+        // ============================================================================
+        // 4. ระบบแจ้งเตือน Toast และ Modal ยืนยัน (ไม่ใช้ alert/confirm)
+        // ============================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-navy-800 text-white',
+                warning: 'bg-amber-500 text-navy-950'
+            };
+            toast.className = `${bgColors[type] || bgColors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 animate-fade-in pointer-events-auto`;
+            toast.innerHTML = `<span class="flex-1">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.getElementById('confirm-cancel-btn').onclick = cleanup;
+            document.getElementById('confirm-ok-btn').onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        // ============================================================================
+        // 5. การเชื่อมต่อ Gemini API สร้างข้อสอบ ก.พ. ใหม่ไม่ซ้ำเดิม
+        // ============================================================================
+        async function generateQuestionsWithAI(subjectId, count = 5) {
+            if (state.isGeneratingAI) return null;
+            state.isGeneratingAI = true;
+
+            const subjectMap = {
+                analytical: 'วิชาความสามารถในการคิดวิเคราะห์ (ครอบคลุม อนุกรมตัวเลข, คณิตศาสตร์ทั่วไปร้อยละ/สมการ, เงื่อนไขสัญลักษณ์, ตรรกศาสตร์, และการใช้ภาษาไทย/เรียงประโยค)',
+                english: 'วิชาภาษาอังกฤษ ก.พ. ภาค ก. (ครอบคลุม Conversation ในที่ทำงาน, Grammar/Structure, Vocabulary ระดับราชการ/ธุรกิจ, และ Short Reading Comprehension)',
+                law: 'วิชาความรู้และลักษณะการเป็นข้าราชการที่ดี ก.พ. ภาค ก. (ครอบคลุม พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน, พ.ร.ฎ.หลักเกณฑ์และวิธีการบริหารกิจการบ้านเมืองที่ดี, พ.ร.บ.วิธีปฏิบัติราชการทางปกครอง, พ.ร.บ.ความรับผิดทางละเมิดของเจ้าหน้าที่, พ.ร.บ.มาตรฐานทางจริยธรรม และประมวลกฎหมายอาญาความผิดต่อตำแหน่งหน้าที่)'
+            };
+
+            const promptText = `สร้างข้อสอบปรนัย 4 ตัวเลือก สำหรับสอบ ก.พ. ภาค ก. ของประเทศไทย ในหัวข้อ: ${subjectMap[subjectId]} จำนวน ${count} ข้อ
+ข้อกำหนด:
+1. ออกข้อสอบให้ได้มาตรฐานความยากระดับข้อสอบจริงของสำนักงาน ก.พ. ล่าสุด
+2. โจทย์และตัวเลือกต้องชัดเจน ไม่กำกวม มีคำตอบที่ถูกต้องเพียงข้อเดียว
+3. คำอธิบายเฉลย (explanation) ต้องแสดงวิธีคิดทีละขั้นตอนหรืออ้างอิงหลักกฎหมาย/หลักไวยากรณ์อย่างละเอียด เข้าใจง่าย`;
+
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                topic: { type: "STRING", description: "ชื่อหัวข้อย่อย เช่น อนุกรมตัวเลข, Grammar, วิธีปฏิบัติราชการทางปกครอง" },
+                                question: { type: "STRING", description: "คำถามหรือโจทย์ข้อสอบ" },
+                                choices: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" },
+                                    description: "ตัวเลือก 4 ข้อ (ไม่ต้องใส่ ก. ข. ค. ง. นำหน้า)"
+                                },
+                                answer: { type: "INTEGER", description: "ดัชนีของคำตอบที่ถูกต้อง (0, 1, 2 หรือ 3)" },
+                                explanation: { type: "STRING", description: "คำอธิบายเฉลยและวิธีทำอย่างละเอียด" }
+                            },
+                            required: ["topic", "question", "choices", "answer", "explanation"]
+                        }
+                    }
+                }
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            // Exponential backoff retry
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) throw new Error('Empty AI response');
+
+                    const parsed = JSON.parse(rawText);
+                    const formatted = parsed
+                        .filter(q => Array.isArray(q.choices) && q.choices.length === 4 && q.answer >= 0 && q.answer <= 3)
+                        .map((q, idx) => ({
+                            id: `ai_${subjectId}_${Date.now()}_${idx}`,
+                            subject: subjectId,
+                            topic: q.topic || 'แนวข้อสอบ AI',
+                            question: q.question,
+                            choices: q.choices,
+                            answer: q.answer,
+                            explanation: q.explanation,
+                            isAI: true
+                        }));
+
+                    if (formatted.length > 0) {
+                        // บันทึกข้อสอบใหม่เข้าคลังในเครื่องทันที
+                        state.questionBank = [...formatted, ...state.questionBank];
+                        saveBank();
+                        state.isGeneratingAI = false;
+                        return formatted;
+                    }
+                    throw new Error('Invalid question format');
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                    } else {
+                        state.isGeneratingAI = false;
+                        return null;
+                    }
+                }
+            }
+            state.isGeneratingAI = false;
+            return null;
+        }
+
+        // ============================================================================
+        // 6. การนำทางและการจัดการเซสชันการสอบ (Navigation & Exam Logic)
+        // ============================================================================
+        function navigateTo(route) {
+            // หากกำลังทำข้อสอบเสมือนจริงอยู่ ให้เตือนก่อนออกจากหน้า
+            if (state.currentRoute === 'exam' && state.session && !state.session.submitted && route !== 'exam') {
+                showConfirm(
+                    'ออกจากการทำข้อสอบ?',
+                    'หากออกจากหน้านี้ ข้อมูลการทำข้อสอบชุดปัจจุบันจะไม่ถูกบันทึก',
+                    () => {
+                        clearExamTimer();
+                        state.session = null;
+                        state.currentRoute = route;
+                        render();
+                    }
+                );
+                return;
+            }
+
+            if (route !== 'exam') {
+                clearExamTimer();
+            }
+            state.currentRoute = route;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function clearExamTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // เริ่มโหมดฝึกแยกวิชา (Practice Mode)
+        function startPracticeSession(subjectId, count, customQuestions = null) {
+            let selectedQuestions = [];
+            if (customQuestions && customQuestions.length > 0) {
+                selectedQuestions = customQuestions;
+            } else {
+                const pool = state.questionBank.filter(q => q.subject === subjectId);
+                selectedQuestions = shuffleArray(pool).slice(0, Math.min(count, pool.length));
+            }
+
+            if (selectedQuestions.length === 0) {
+                showToast('ไม่พบข้อสอบในหมวดนี้', 'error');
+                return;
+            }
+
+            state.session = {
+                mode: 'practice',
+                subject: subjectId,
+                questions: selectedQuestions,
+                userAnswers: new Array(selectedQuestions.length).fill(null),
+                revealed: new Array(selectedQuestions.length).fill(false),
+                currentIndex: 0,
+                startTime: Date.now(),
+                submitted: false
+            };
+
+            state.currentRoute = 'exam';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        // เริ่มโหมดสอบเสมือนจริง (Mock Exam Mode)
+        function startMockExam(totalQuestions = 30) {
+            // สัดส่วนข้อสอบจริงของ ก.พ. (คิดวิเคราะห์ 50%, อังกฤษ 25%, ข้าราชการที่ดี 25%)
+            const counts = {
+                analytical: Math.round(totalQuestions * 0.5),
+                english: Math.round(totalQuestions * 0.25),
+                law: totalQuestions - Math.round(totalQuestions * 0.5) - Math.round(totalQuestions * 0.25)
+            };
+
+            const pickQuestions = (subj, needed) => {
+                const pool = shuffleArray(state.questionBank.filter(q => q.subject === subj));
+                if (pool.length >= needed) return pool.slice(0, needed);
+                // หากคลังข้อสอบมีน้อยกว่าจำนวนชุด 100 ข้อ ให้วนซ้ำแบบสุ่มเพื่อให้ครบจำนวนสอบ
+                const extended = [];
+                while (extended.length < needed) {
+                    extended.push(...shuffleArray(pool));
+                }
+                return extended.slice(0, needed);
+            };
+
+            const questions = [
+                ...pickQuestions('analytical', counts.analytical),
+                ...pickQuestions('english', counts.english),
+                ...pickQuestions('law', counts.law)
+            ];
+
+            // เวลาสอบจริง ก.พ. 100 ข้อ = 180 นาที (เฉลี่ยข้อละ 1.8 นาที)
+            const durationSeconds = Math.round(totalQuestions * 1.8 * 60);
+
+            state.session = {
+                mode: 'mock',
+                totalQuestions,
+                questions,
+                userAnswers: new Array(questions.length).fill(null),
+                flagged: new Array(questions.length).fill(false),
+                currentIndex: 0,
+                remainingSeconds: durationSeconds,
+                totalDurationSeconds: durationSeconds,
+                startTime: Date.now(),
+                submitted: false
+            };
+
+            clearExamTimer();
+            state.timerInterval = setInterval(() => {
+                if (!state.session || state.session.submitted) {
+                    clearExamTimer();
+                    return;
+                }
+                state.session.remainingSeconds--;
+                const timerEl = document.getElementById('exam-timer-display');
+                if (timerEl) {
+                    timerEl.textContent = formatSeconds(state.session.remainingSeconds);
+                    if (state.session.remainingSeconds <= 300) {
+                        timerEl.classList.add('text-rose-600', 'animate-pulse');
+                    }
+                }
+                if (state.session.remainingSeconds <= 0) {
+                    clearExamTimer();
+                    showToast('หมดเวลาทำข้อสอบ! ระบบกำลังส่งคำตอบอัตโนมัติ', 'warning');
+                    finishSession();
+                }
+            }, 1000);
+
+            state.currentRoute = 'exam';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        function formatSeconds(sec) {
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = sec % 60;
+            if (h > 0) {
+                return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        // ประมวลผลคะแนนและบันทึกประวัติ
+        function finishSession() {
+            clearExamTimer();
+            const s = state.session;
+            if (!s) return;
+            s.submitted = true;
+            const timeSpentSec = Math.max(1, Math.round((Date.now() - s.startTime) / 1000));
+
+            // คำนวณคะแนนแยกรายวิชา
+            const breakdown = {
+                analytical: { correct: 0, total: 0, scaledScore: 0, maxScore: 100, passed: false },
+                english: { correct: 0, total: 0, scaledScore: 0, maxScore: 50, passed: false },
+                law: { correct: 0, total: 0, scaledScore: 0, maxScore: 50, passed: false }
+            };
+
+            s.questions.forEach((q, idx) => {
+                breakdown[q.subject].total++;
+                if (s.userAnswers[idx] === q.answer) {
+                    breakdown[q.subject].correct++;
+                }
+            });
+
+            let overallPassed = true;
+            Object.keys(breakdown).forEach(subj => {
+                const item = breakdown[subj];
+                if (item.total > 0) {
+                    item.scaledScore = Number(((item.correct / item.total) * item.maxScore).toFixed(2));
+                    const reqRate = SUBJECT_INFO[subj].passRate[state.degree];
+                    item.passed = (item.correct / item.total) >= reqRate;
+                    if (s.mode === 'mock' && !item.passed) {
+                        overallPassed = false;
+                    }
+                } else {
+                    item.passed = true;
+                }
+            });
+
+            const totalCorrect = Object.values(breakdown).reduce((acc, b) => acc + b.correct, 0);
+            const totalScaledScore = Number((breakdown.analytical.scaledScore + breakdown.english.scaledScore + breakdown.law.scaledScore).toFixed(2));
+
+            const record = {
+                id: `rec_${Date.now()}`,
+                date: new Date().toISOString(),
+                mode: s.mode,
+                subject: s.subject || 'all',
+                degree: state.degree,
+                totalQuestions: s.questions.length,
+                totalCorrect,
+                totalScaledScore,
+                overallPassed: s.mode === 'mock' ? overallPassed : (totalCorrect / s.questions.length >= SUBJECT_INFO[s.subject].passRate[state.degree]),
+                timeSpentSec,
+                breakdown
+            };
+
+            state.history.unshift(record);
+            if (state.history.length > 50) state.history.pop();
+            saveHistory();
+
+            s.resultRecord = record;
+            state.currentRoute = 'result';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            render();
+        }
+
+        // ============================================================================
+        // 7. ฟังก์ชันเรนเดอร์หน้าจอต่างๆ (Views)
+        // ============================================================================
+        function updateBottomNav() {
+            const nav = document.getElementById('bottom-nav');
+            if (state.currentRoute === 'exam') {
+                nav.classList.add('hidden');
+            } else {
+                nav.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const target = btn.getAttribute('data-nav');
+                if (target === state.currentRoute || (state.currentRoute === 'result' && target === 'dashboard')) {
+                    btn.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-navy-900 font-semibold transition-colors';
+                } else {
+                    btn.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-navy-700 transition-colors';
+                }
+            });
+        }
+
+        function render() {
+            updateBottomNav();
+            const container = document.getElementById('app-content');
+
+            switch (state.currentRoute) {
+                case 'home':
+                    container.innerHTML = renderHomeView();
+                    break;
+                case 'practice-setup':
+                    container.innerHTML = renderPracticeSetupView();
+                    break;
+                case 'mock-setup':
+                    container.innerHTML = renderMockSetupView();
+                    break;
+                case 'exam':
+                    container.innerHTML = renderExamView();
+                    break;
+                case 'result':
+                    container.innerHTML = renderResultView();
+                    break;
+                case 'dashboard':
+                    container.innerHTML = renderDashboardView();
+                    break;
+            }
+            lucide.createIcons();
+        }
+
+        // --- หน้าแรก (Home View) ---
+        function renderHomeView() {
+            const totalBank = state.questionBank.length;
+            const totalAttempts = state.history.length;
+            const passRateText = state.degree === 'bachelor' ? '60% / 50% / 60%' : '65% / 50% / 60%';
+
+            return `
+                <div class="space-y-6 animate-fade-in">
+                    <!-- แบนเนอร์ต้อนรับ -->
+                    <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 rounded-3xl p-6 text-white shadow-lg relative overflow-hidden">
+                        <div class="relative z-10">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-medium mb-3 border border-amber-400/30">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> อัปเดตหลักสูตร ก.พ. ล่าสุด
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-bold mb-2 leading-snug">เตรียมพร้อมสอบ ก.พ. ภาค ก.<br>ครบจบในแอปเดียว</h2>
+                            <p class="text-navy-100 text-sm mb-5 max-w-lg leading-relaxed">
+                                ฝึกทำข้อสอบแยกหมวดวิชาพร้อมเฉลยละเอียด หรือจำลองสนามสอบจริงจับเวลาพร้อมวิเคราะห์เกณฑ์ผ่านอัตโนมัติ
+                            </p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="navigateTo('practice-setup')" class="bg-amber-500 hover:bg-amber-400 text-navy-950 font-semibold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm tap-scale transition-all">
+                                    <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                                    <span>ฝึกแยกหมวดวิชา</span>
+                                </button>
+                                <button onclick="navigateTo('mock-setup')" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 text-sm tap-scale transition-all">
+                                    <i data-lucide="timer" class="w-5 h-5"></i>
+                                    <span>สอบเสมือนจริง</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="absolute -right-8 -bottom-8 w-44 h-44 bg-amber-400/10 rounded-full blur-2xl"></div>
+                    </div>
+
+                    <!-- สรุปสถานะคลังข้อสอบและเกณฑ์ผ่าน -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm text-center">
+                            <div class="text-xs text-slate-500 mb-1">คลังข้อสอบ</div>
+                            <div class="text-xl font-bold text-navy-900">${totalBank} <span class="text-xs font-normal text-slate-400">ข้อ</span></div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm text-center">
+                            <div class="text-xs text-slate-500 mb-1">ประวัติการทำ</div>
+                            <div class="text-xl font-bold text-emerald-600">${totalAttempts} <span class="text-xs font-normal text-slate-400">ครั้ง</span></div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm text-center">
+                            <div class="text-xs text-slate-500 mb-1">เกณฑ์ผ่าน (${state.degree === 'bachelor' ? 'ป.ตรี' : 'ป.โท'})</div>
+                            <div class="text-sm sm:text-base font-bold text-amber-600 pt-1">${passRateText}</div>
+                        </div>
+                    </div>
+
+                    <!-- โครงสร้าง 3 วิชาหลัก -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="layers" class="w-5 h-5 text-navy-700"></i> โครงสร้างวิชาสอบ ภาค ก. (200 คะแนน)
+                            </h3>
+                        </div>
+                        <div class="space-y-3">
+                            ${Object.values(SUBJECT_INFO).map(subj => {
+                                const countInBank = state.questionBank.filter(q => q.subject === subj.id).length;
+                                const reqPercent = Math.round(subj.passRate[state.degree] * 100);
+                                const reqScore = (subj.maxScore * subj.passRate[state.degree]);
+                                return `
+                                    <div onclick="startPracticeSession('${subj.id}', 5)" class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:border-navy-300 transition-all cursor-pointer flex items-center justify-between gap-3 tap-scale">
+                                        <div class="flex items-start gap-3.5">
+                                            <div class="w-11 h-11 rounded-2xl bg-${subj.color}-50 text-${subj.color}-600 flex items-center justify-center shrink-0 mt-0.5">
+                                                <i data-lucide="${subj.icon}" class="w-5 h-5"></i>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">${subj.name}</h4>
+                                                <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${subj.desc}</p>
+                                                <div class="flex flex-wrap items-center gap-2 mt-2">
+                                                    <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">เต็ม ${subj.maxScore} คะแนน</span>
+                                                    <span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium">ผ่าน ≥ ${reqPercent}% (${reqScore} คะแนน)</span>
+                                                    <span class="text-[11px] px-2 py-0.5 rounded-md bg-navy-50 text-navy-700 font-medium">มี ${countInBank} ข้อ</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 shrink-0"></i>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- หน้าตั้งค่าโหมดฝึกแยกวิชา (Practice Setup View) ---
+        let practiceConfig = {
+            subject: 'analytical',
+            count: 5
+        };
+
+        function selectPracticeSubject(subjId) {
+            practiceConfig.subject = subjId;
+            render();
+        }
+
+        function selectPracticeCount(cnt) {
+            practiceConfig.count = cnt;
+            render();
+        }
+
+        async function handleGenerateAndStartAI() {
+            const btn = document.getElementById('ai-gen-btn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> <span>AI กำลังออกข้อสอบใหม่ ${practiceConfig.count} ข้อ...</span>`;
+                lucide.createIcons();
+            }
+
+            const newQuestions = await generateQuestionsWithAI(practiceConfig.subject, practiceConfig.count);
+            if (newQuestions && newQuestions.length > 0) {
+                showToast(`สร้างข้อสอบใหม่ด้วย AI สำเร็จ ${newQuestions.length} ข้อ!`, 'success');
+                startPracticeSession(practiceConfig.subject, newQuestions.length, newQuestions);
+            } else {
+                showToast('ไม่สามารถสร้างข้อสอบด้วย AI ได้ในขณะนี้ ระบบจะใช้ข้อสอบจากคลังแทน', 'warning');
+                startPracticeSession(practiceConfig.subject, practiceConfig.count);
+            }
+        }
+
+        function renderPracticeSetupView() {
+            const availableCount = state.questionBank.filter(q => q.subject === practiceConfig.subject).length;
+
+            return `
+                <div class="space-y-6 animate-fade-in">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">โหมดฝึกแยกหมวดวิชา</h2>
+                        <p class="text-sm text-slate-500 mt-1">เฉลยละเอียดและแสดงวิธีคิดทันทีหลังตอบแต่ละข้อ</p>
+                    </div>
+
+                    <!-- ขั้นตอนที่ 1: เลือกวิชา -->
+                    <div class="space-y-2.5">
+                        <label class="text-sm font-bold text-slate-700 block">1. เลือกหมวดวิชาที่ต้องการฝึก</label>
+                        <div class="grid grid-cols-1 gap-3">
+                            ${Object.values(SUBJECT_INFO).map(subj => {
+                                const isSelected = practiceConfig.subject === subj.id;
+                                const countInBank = state.questionBank.filter(q => q.subject === subj.id).length;
+                                return `
+                                    <button onclick="selectPracticeSubject('${subj.id}')" class="text-left p-4 rounded-2xl border-2 transition-all flex items-center justify-between tap-scale ${isSelected ? 'border-navy-900 bg-navy-50/60 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                                        <div class="flex items-center gap-3.5">
+                                            <div class="w-10 h-10 rounded-xl ${isSelected ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600'} flex items-center justify-center shrink-0">
+                                                <i data-lucide="${subj.icon}" class="w-5 h-5"></i>
+                                            </div>
+                                            <div>
+                                                <div class="font-bold text-slate-800 text-sm sm:text-base">${subj.name}</div>
+                                                <div class="text-xs text-slate-500 mt-0.5">${subj.desc} • คลัง ${countInBank} ข้อ</div>
+                                            </div>
+                                        </div>
+                                        <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${isSelected ? 'border-navy-900' : 'border-slate-300'}">
+                                            ${isSelected ? '<div class="w-2.5 h-2.5 rounded-full bg-navy-900"></div>' : ''}
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- ขั้นตอนที่ 2: เลือกจำนวนข้อ -->
+                    <div class="space-y-2.5">
+                        <label class="text-sm font-bold text-slate-700 block">2. เลือกจำนวนข้อที่ต้องการทำ</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            ${[5, 10, 15].map(num => {
+                                const isSelected = practiceConfig.count === num;
+                                return `
+                                    <button onclick="selectPracticeCount(${num})" class="py-3.5 px-4 rounded-2xl border-2 font-bold text-base transition-all tap-scale ${isSelected ? 'border-navy-900 bg-navy-900 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}">
+                                        ${num} ข้อ
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        <p class="text-xs text-slate-400">มีข้อสอบในคลังหมวดนี้ทั้งหมด ${availableCount} ข้อ</p>
+                    </div>
+
+                    <!-- ปุ่มเริ่มทำข้อสอบ -->
+                    <div class="pt-2 space-y-3">
+                        <button onclick="startPracticeSession('${practiceConfig.subject}', ${practiceConfig.count})" class="w-full py-4 px-6 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-base shadow-md flex items-center justify-center gap-2.5 tap-scale transition-all">
+                            <i data-lucide="play" class="w-5 h-5"></i>
+                            <span>เริ่มฝึกทำจากคลังข้อสอบ (${Math.min(practiceConfig.count, availableCount)} ข้อ)</span>
+                        </button>
+
+                        <button id="ai-gen-btn" onclick="handleGenerateAndStartAI()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-navy-950 font-bold text-base shadow-md flex items-center justify-center gap-2.5 tap-scale transition-all">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            <span>ใช้ AI สร้างชุดข้อสอบใหม่ไม่ซ้ำเดิม (${practiceConfig.count} ข้อ)</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- หน้าตั้งค่าโหมดสอบเสมือนจริง (Mock Exam Setup View) ---
+        let mockConfig = {
+            totalQuestions: 30
+        };
+
+        function selectMockCount(cnt) {
+            mockConfig.totalQuestions = cnt;
+            render();
+        }
+
+        function renderMockSetupView() {
+            const isBach = state.degree === 'bachelor';
+            const anaPass = isBach ? '60%' : '65%';
+
+            return `
+                <div class="space-y-6 animate-fade-in">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">โหมดสอบเสมือนจริง (Mock Exam)</h2>
+                        <p class="text-sm text-slate-500 mt-1">จำลองบรรยากาศสนามสอบจริง จับเวลาถอยหลัง และคิดคะแนนเต็ม 200 คะแนนตามสัดส่วนจริง</p>
+                    </div>
+
+                    <!-- เลือกรูปแบบชุดข้อสอบจำลอง -->
+                    <div class="space-y-2.5">
+                        <label class="text-sm font-bold text-slate-700 block">เลือกรูปแบบชุดข้อสอบจำลอง</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="selectMockCount(30)" class="text-left p-5 rounded-2xl border-2 transition-all tap-scale ${mockConfig.totalQuestions === 30 ? 'border-navy-900 bg-navy-50/60 shadow-sm' : 'border-slate-200 bg-white'}">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">แนะนำสำหรับฝึกซ้อม</span>
+                                    <i data-lucide="clock" class="w-5 h-5 text-navy-700"></i>
+                                </div>
+                                <div class="text-lg font-bold text-slate-800">ชุดจำลอง 30 ข้อ</div>
+                                <p class="text-xs text-slate-500 mt-1">เวลาสอบ 54 นาที • คิดวิเคราะห์ 15 ข้อ, อังกฤษ 8 ข้อ, ข้าราชการที่ดี 7 ข้อ</p>
+                            </button>
+
+                            <button onclick="selectMockCount(100)" class="text-left p-5 rounded-2xl border-2 transition-all tap-scale ${mockConfig.totalQuestions === 100 ? 'border-navy-900 bg-navy-50/60 shadow-sm' : 'border-slate-200 bg-white'}">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold">Full Simulation</span>
+                                    <i data-lucide="award" class="w-5 h-5 text-navy-700"></i>
+                                </div>
+                                <div class="text-lg font-bold text-slate-800">ชุดสนามจริง 100 ข้อ</div>
+                                <p class="text-xs text-slate-500 mt-1">เวลาสอบ 3 ชั่วโมง (180 นาที) • คิดวิเคราะห์ 50 ข้อ, อังกฤษ 25 ข้อ, ข้าราชการที่ดี 25 ข้อ</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- กติกาและเกณฑ์การประเมินผล -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> เกณฑ์การสอบผ่าน (${isBach ? 'ระดับ ปวช. - ป.ตรี' : 'ระดับ ป.โท'})
+                            </h3>
+                            <span class="text-xs text-navy-600 font-medium">สลับวุฒิได้ที่มุมขวาบน</span>
+                        </div>
+                        <div class="divide-y divide-slate-100 text-sm">
+                            <div class="py-2 flex justify-between">
+                                <span class="text-slate-600">1. ความสามารถในการคิดวิเคราะห์ (100 คะแนน)</span>
+                                <span class="font-bold text-navy-900">ต้องได้ ≥ ${anaPass}</span>
+                            </div>
+                            <div class="py-2 flex justify-between">
+                                <span class="text-slate-600">2. วิชาภาษาอังกฤษ (50 คะแนน)</span>
+                                <span class="font-bold text-navy-900">ต้องได้ ≥ 50%</span>
+                            </div>
+                            <div class="py-2 flex justify-between">
+                                <span class="text-slate-600">3. ความรู้และลักษณะการเป็นข้าราชการที่ดี (50 คะแนน)</span>
+                                <span class="font-bold text-navy-900">ต้องได้ ≥ 60%</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-amber-700 bg-amber-50 p-3 rounded-xl">
+                            * ต้องสอบผ่านเกณฑ์ขั้นต่ำครบ <strong>ทุกวิชา</strong> จึงจะถือว่า "สอบผ่านภาค ก." หากตกวิชาใดวิชาหนึ่งถือว่าไม่ผ่านเกณฑ์
+                        </p>
+                    </div>
+
+                    <button onclick="startMockExam(${mockConfig.totalQuestions})" class="w-full py-4 px-6 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-base shadow-lg flex items-center justify-center gap-2.5 tap-scale transition-all">
+                        <i data-lucide="timer" class="w-5 h-5 text-amber-400"></i>
+                        <span>เริ่มจับเวลาทำข้อสอบ (${mockConfig.totalQuestions} ข้อ)</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        // --- หน้าทำข้อสอบ (Exam & Practice Workspace View) ---
+        function selectChoice(choiceIndex) {
+            const s = state.session;
+            if (!s) return;
+            const idx = s.currentIndex;
+
+            // ในโหมดฝึกแยกวิชา หากเฉลยข้อนั้นไปแล้วจะไม่ให้แก้คำตอบ
+            if (s.mode === 'practice' && s.revealed[idx]) return;
+
+            s.userAnswers[idx] = choiceIndex;
+            if (s.mode === 'practice') {
+                s.revealed[idx] = true;
+            }
+            render();
+        }
+
+        function toggleFlagQuestion() {
+            const s = state.session;
+            if (!s || s.mode !== 'mock') return;
+            s.flagged[s.currentIndex] = !s.flagged[s.currentIndex];
+            render();
+        }
+
+        function jumpToQuestion(idx) {
+            if (!state.session) return;
+            state.session.currentIndex = idx;
+            render();
+        }
+
+        function confirmSubmitExam() {
+            const s = state.session;
+            const unanswered = s.userAnswers.filter(a => a === null).length;
+            const msg = unanswered > 0
+                ? `คุณยังไม่ได้ตอบคำถามอีก ${unanswered} ข้อ ต้องการส่งกระดาษคำตอบเลยหรือไม่?`
+                : 'คุณตอบคำถามครบทุกข้อแล้ว ยืนยันการส่งกระดาษคำตอบเพื่อดูผลคะแนน?';
+            showConfirm('ส่งกระดาษคำตอบ', msg, finishSession);
+        }
+
+        function renderExamView() {
+            const s = state.session;
+            if (!s) return '';
+            const idx = s.currentIndex;
+            const q = s.questions[idx];
+            const userAns = s.userAnswers[idx];
+            const isRevealed = s.mode === 'practice' && s.revealed[idx];
+            const subjInfo = SUBJECT_INFO[q.subject];
+            const thaiChoices = ['ก', 'ข', 'ค', 'ง'];
+
+            return `
+                <div class="space-y-4 animate-fade-in">
+                    <!-- แถบสถานะด้านบนของห้องสอบ -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white text-xs font-bold">
+                                ข้อ ${idx + 1} / ${s.questions.length}
+                            </span>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-${subjInfo.color}-50 text-${subjInfo.color}-700 truncate max-w-[140px] sm:max-w-none">
+                                ${q.topic}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            ${s.mode === 'mock' ? `
+                                <div class="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 font-mono font-bold text-sm text-slate-800">
+                                    <i data-lucide="clock" class="w-4 h-4 text-navy-700"></i>
+                                    <span id="exam-timer-display">${formatSeconds(s.remainingSeconds)}</span>
+                                </div>
+                                <button onclick="toggleFlagQuestion()" class="p-2 rounded-lg border ${s.flagged[idx] ? 'bg-amber-100 border-amber-400 text-amber-700' : 'border-slate-200 text-slate-400'}" title="ปักธงทบทวน">
+                                    <i data-lucide="flag" class="w-4 h-4"></i>
+                                </button>
+                            ` : `
+                                <span class="text-xs text-slate-500 font-medium">โหมดฝึกแยกวิชา</span>
+                            `}
+                        </div>
+                    </div>
+
+                    <!-- แถบนำทางข้ามข้อ (Horizontal Scrollable Pills) -->
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">
+                        ${s.questions.map((_, i) => {
+                            let pillClass = 'bg-white border-slate-200 text-slate-600';
+                            if (i === idx) {
+                                pillClass = 'bg-navy-900 border-navy-900 text-white font-bold ring-2 ring-navy-200';
+                            } else if (s.mode === 'practice' && s.revealed[i]) {
+                                pillClass = s.userAnswers[i] === s.questions[i].answer
+                                    ? 'bg-emerald-500 border-emerald-500 text-white'
+                                    : 'bg-rose-500 border-rose-500 text-white';
+                            } else if (s.mode === 'mock' && s.flagged[i]) {
+                                pillClass = 'bg-amber-100 border-amber-400 text-amber-800 font-semibold';
+                            } else if (s.userAnswers[i] !== null) {
+                                pillClass = 'bg-navy-100 border-navy-300 text-navy-900 font-medium';
+                            }
+                            return `
+                                <button onclick="jumpToQuestion(${i})" class="w-8 h-8 rounded-lg border text-xs shrink-0 flex items-center justify-center transition-all ${pillClass}">
+                                    ${i + 1}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- กล่องโจทย์คำถาม -->
+                    <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm space-y-5">
+                        ${q.isAI ? `<span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200"><i data-lucide="sparkles" class="w-3 h-3"></i> ข้อสอบสร้างโดย AI</span>` : ''}
+                        <div class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed whitespace-pre-line">
+                            ${q.question}
+                        </div>
+
+                        <!-- ตัวเลือก 4 ข้อ -->
+                        <div class="space-y-3">
+                            ${q.choices.map((choiceText, cIdx) => {
+                                let btnStyle = 'border-slate-200 bg-white hover:border-navy-400 text-slate-700';
+                                let badgeStyle = 'bg-slate-100 text-slate-600';
+                                let statusIcon = '';
+
+                                if (isRevealed) {
+                                    if (cIdx === q.answer) {
+                                        btnStyle = 'border-emerald-500 bg-emerald-50/80 text-emerald-950 font-semibold';
+                                        badgeStyle = 'bg-emerald-600 text-white';
+                                        statusIcon = '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>';
+                                    } else if (cIdx === userAns && userAns !== q.answer) {
+                                        btnStyle = 'border-rose-500 bg-rose-50/80 text-rose-950';
+                                        badgeStyle = 'bg-rose-600 text-white';
+                                        statusIcon = '<i data-lucide="x-circle" class="w-5 h-5 text-rose-600 shrink-0"></i>';
+                                    } else {
+                                        btnStyle = 'border-slate-100 bg-slate-50/50 text-slate-400';
+                                    }
+                                } else if (userAns === cIdx) {
+                                    btnStyle = 'border-navy-900 bg-navy-50 text-navy-950 font-semibold shadow-sm';
+                                    badgeStyle = 'bg-navy-900 text-white';
+                                }
+
+                                return `
+                                    <button onclick="selectChoice(${cIdx})" class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 tap-scale ${btnStyle}">
+                                        <div class="flex items-start gap-3">
+                                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 mt-0.5 ${badgeStyle}">
+                                                ${thaiChoices[cIdx]}
+                                            </span>
+                                            <span class="text-sm sm:text-base leading-snug pt-0.5">${choiceText}</span>
+                                        </div>
+                                        ${statusIcon}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- กล่องเฉลยและวิธีทำละเอียด (แสดงทันทีใน Practice Mode หลังตอบ) -->
+                        ${isRevealed ? `
+                            <div class="mt-4 p-4 sm:p-5 rounded-2xl ${userAns === q.answer ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border border-amber-200'} animate-fade-in">
+                                <div class="flex items-center gap-2 font-bold text-sm mb-2 ${userAns === q.answer ? 'text-emerald-800' : 'text-amber-900'}">
+                                    <i data-lucide="${userAns === q.answer ? 'check-circle' : 'lightbulb'}" class="w-5 h-5"></i>
+                                    <span>${userAns === q.answer ? 'ถูกต้อง! ยอดเยี่ยมมาก' : `ยังไม่ถูกต้อง — คำตอบที่ถูกคือข้อ ${thaiChoices[q.answer]}.`}</span>
+                                </div>
+                                <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line border-t border-black/5 pt-2.5 mt-2">
+                                    <strong class="text-slate-900">วิธีคิดและคำอธิบาย:</strong>\n${q.explanation}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- ปุ่มควบคุมการเลื่อนข้อและส่งข้อสอบ -->
+                    <div class="flex items-center justify-between gap-3 pt-2">
+                        <button onclick="jumpToQuestion(${idx - 1})" ${idx === 0 ? 'disabled' : ''} class="flex-1 py-3.5 px-4 rounded-2xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm disabled:opacity-40 flex items-center justify-center gap-1.5 tap-scale">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i> ข้อก่อนหน้า
+                        </button>
+
+                        ${idx < s.questions.length - 1 ? `
+                            <button onclick="jumpToQuestion(${idx + 1})" class="flex-1 py-3.5 px-4 rounded-2xl bg-navy-900 text-white font-semibold text-sm flex items-center justify-center gap-1.5 shadow-sm tap-scale">
+                                ข้อถัดไป <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        ` : `
+                            <button onclick="confirmSubmitExam()" class="flex-1 py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-md tap-scale">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i> ส่งคำตอบและดูผล
+                            </button>
+                        `}
+                    </div>
+
+                    ${s.mode === 'mock' && idx < s.questions.length - 1 ? `
+                        <div class="text-center pt-1">
+                            <button onclick="confirmSubmitExam()" class="text-xs text-slate-500 hover:text-navy-900 underline py-2">
+                                ส่งกระดาษคำตอบก่อนหมดเวลา
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // --- หน้าสรุปผลคะแนนและเฉลยหลังสอบ (Result View) ---
+        function renderResultView() {
+            const s = state.session;
+            if (!s || !s.resultRecord) {
+                navigateTo('dashboard');
+                return '';
+            }
+            const rec = s.resultRecord;
+            const thaiChoices = ['ก', 'ข', 'ค', 'ง'];
+            const isMock = rec.mode === 'mock';
+
+            // คำนวณสถานะการผ่านใหม่ตามวุฒิปัจจุบันที่เลือกไว้
+            let passedNow = true;
+            if (isMock) {
+                Object.keys(rec.breakdown).forEach(subj => {
+                    const b = rec.breakdown[subj];
+                    if (b.total > 0 && (b.correct / b.total) < SUBJECT_INFO[subj].passRate[state.degree]) {
+                        passedNow = false;
+                    }
+                });
+            } else {
+                const b = rec.breakdown[rec.subject];
+                passedNow = (b.correct / b.total) >= SUBJECT_INFO[rec.subject].passRate[state.degree];
+            }
+
+            return `
+                <div class="space-y-6 animate-fade-in">
+                    <!-- การ์ดผลลัพธ์รวม -->
+                    <div class="rounded-3xl p-6 text-white shadow-lg ${passedNow ? 'bg-gradient-to-br from-emerald-600 to-teal-700' : 'bg-gradient-to-br from-rose-600 to-red-700'}">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">
+                                ${isMock ? 'ผลสอบเสมือนจริง (Mock Exam)' : 'ผลการฝึกแยกหมวดวิชา'}
+                            </span>
+                            <span class="text-xs text-white/80">ใช้เวลา ${formatSeconds(rec.timeSpentSec)}</span>
+                        </div>
+
+                        <div class="flex items-center gap-4 my-2">
+                            <div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                                <i data-lucide="${passedNow ? 'trophy' : 'alert-triangle'}" class="w-9 h-9 text-white"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-bold">${passedNow ? 'ผ่านเกณฑ์ ก.พ.!' : 'ยังไม่ผ่านเกณฑ์'}</h2>
+                                <p class="text-sm text-white/90 mt-0.5">
+                                    ตอบถูก ${rec.totalCorrect} จาก ${rec.totalQuestions} ข้อ
+                                    ${isMock ? `(คะแนนเทียบสัดส่วน ${rec.totalScaledScore} / 200)` : ''}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ตารางวิเคราะห์คะแนนรายวิชา -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-800 text-base">สรุปคะแนนแยกตามเกณฑ์ ก.พ. (${state.degree === 'bachelor' ? 'ปวช.-ป.ตรี' : 'ป.โท'})</h3>
+                        <div class="space-y-4">
+                            ${Object.keys(rec.breakdown).map(subj => {
+                                const b = rec.breakdown[subj];
+                                if (b.total === 0) return '';
+                                const info = SUBJECT_INFO[subj];
+                                const percent = Math.round((b.correct / b.total) * 100);
+                                const reqPercent = Math.round(info.passRate[state.degree] * 100);
+                                const subjPassed = (b.correct / b.total) >= info.passRate[state.degree];
+
+                                return `
+                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-bold text-slate-800 text-sm">${info.name}</span>
+                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${subjPassed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                                ${subjPassed ? 'ผ่าน' : 'ไม่ผ่าน'} (${percent}% / เกณฑ์ ${reqPercent}%)
+                                            </span>
+                                        </div>
+                                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full ${subjPassed ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${percent}%"></div>
+                                        </div>
+                                        <div class="flex justify-between text-xs text-slate-500">
+                                            <span>ทำได้ ${b.correct} / ${b.total} ข้อ</span>
+                                            ${isMock ? `<span class="font-semibold text-navy-800">คะแนนสัดส่วน: ${b.scaledScore} / ${info.maxScore}</span>` : ''}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- เฉลยละเอียดทุกข้อ -->
+                    <div class="space-y-3">
+                        <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                            <i data-lucide="file-check-2" class="w-5 h-5 text-navy-700"></i> เฉลยละเอียดรายข้อ
+                        </h3>
+                        ${s.questions.map((q, idx) => {
+                            const uAns = s.userAnswers[idx];
+                            const isCorrect = uAns === q.answer;
+                            return `
+                                <div class="bg-white p-5 rounded-2xl border ${isCorrect ? 'border-emerald-200' : 'border-rose-200'} shadow-sm space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                            ข้อ ${idx + 1} • ${isCorrect ? 'ตอบถูก' : 'ตอบผิด'}
+                                        </span>
+                                        <span class="text-xs text-slate-400">${q.topic}</span>
+                                    </div>
+                                    <p class="text-sm sm:text-base font-medium text-slate-800 whitespace-pre-line">${q.question}</p>
+                                    <div class="text-xs sm:text-sm space-y-1">
+                                        <div class="${isCorrect ? 'text-emerald-700 font-semibold' : 'text-rose-600'}">
+                                            คำตอบของคุณ: ${uAns !== null ? `${thaiChoices[uAns]}. ${q.choices[uAns]}` : 'ไม่ได้ตอบ'}
+                                        </div>
+                                        ${!isCorrect ? `
+                                            <div class="text-emerald-700 font-semibold">
+                                                คำตอบที่ถูกต้อง: ${thaiChoices[q.answer]}. ${q.choices[q.answer]}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-slate-50 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line border border-slate-100">
+                                        <strong class="text-navy-900">วิธีทำและคำอธิบาย:</strong>\n${q.explanation}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-2">
+                        <button onclick="navigateTo('home')" class="py-3.5 px-4 rounded-2xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm tap-scale">
+                            กลับหน้าหลัก
+                        </button>
+                        <button onclick="navigateTo('dashboard')" class="py-3.5 px-4 rounded-2xl bg-navy-900 text-white font-semibold text-sm shadow-sm tap-scale">
+                            ดูสถิติและจุดอ่อน
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- หน้าแดชบอร์ดวิเคราะห์จุดอ่อนและประวัติคะแนน (Dashboard View) ---
+        function clearAllHistory() {
+            showConfirm(
+                'ล้างประวัติคะแนนทั้งหมด?',
+                'ข้อมูลสถิติการสอบย้อนหลังทั้งหมดจะถูกลบออกจากเครื่อง (คลังข้อสอบจะยังคงอยู่)',
+                () => {
+                    state.history = [];
+                    saveHistory();
+                    showToast('ล้างประวัติคะแนนเรียบร้อยแล้ว', 'info');
+                    render();
+                }
+            );
+        }
+
+        function renderDashboardView() {
+            const h = state.history;
+
+            // คำนวณค่าเฉลี่ยรายวิชาจากประวัติทั้งหมด
+            const stats = {
+                analytical: { correct: 0, total: 0 },
+                english: { correct: 0, total: 0 },
+                law: { correct: 0, total: 0 }
+            };
+
+            h.forEach(rec => {
+                Object.keys(stats).forEach(subj => {
+                    if (rec.breakdown && rec.breakdown[subj]) {
+                        stats[subj].correct += rec.breakdown[subj].correct;
+                        stats[subj].total += rec.breakdown[subj].total;
+                    }
+                });
+            });
+
+            // หาวิชาที่เป็นจุดอ่อนที่สุด
+            let weakestSubj = null;
+            let lowestGap = Infinity;
+            Object.keys(stats).forEach(subj => {
+                if (stats[subj].total > 0) {
+                    const rate = stats[subj].correct / stats[subj].total;
+                    const req = SUBJECT_INFO[subj].passRate[state.degree];
+                    const gap = rate - req;
+                    if (gap < lowestGap) {
+                        lowestGap = gap;
+                        weakestSubj = subj;
+                    }
+                }
+            });
+
+            return `
+                <div class="space-y-6 animate-fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">สถิติและวิเคราะห์จุดอ่อน</h2>
+                            <p class="text-sm text-slate-500 mt-0.5">ประมวลผลจากประวัติการทำข้อสอบทั้งหมด ${h.length} ครั้ง</p>
+                        </div>
+                        ${h.length > 0 ? `
+                            <button onclick="clearAllHistory()" class="text-xs text-rose-600 hover:text-rose-700 font-medium px-3 py-1.5 rounded-lg bg-rose-50">
+                                ล้างประวัติ
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    ${h.length === 0 ? `
+                        <div class="bg-white p-8 rounded-3xl border border-slate-200 text-center space-y-4">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                                <i data-lucide="bar-chart-2" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base">ยังไม่มีประวัติการทำข้อสอบ</h3>
+                                <p class="text-sm text-slate-500 mt-1">เริ่มต้นฝึกทำข้อสอบแยกวิชาหรือสอบเสมือนจริง เพื่อดูกราฟวิเคราะห์จุดแข็ง-จุดอ่อนของคุณ</p>
+                            </div>
+                            <button onclick="navigateTo('practice-setup')" class="px-6 py-3 rounded-xl bg-navy-900 text-white font-semibold text-sm shadow-sm tap-scale">
+                                เริ่มทำข้อสอบชุดแรก
+                            </button>
+                        </div>
+                    ` : `
+                        <!-- คำแนะนำจุดอ่อนที่ควรเร่งพัฒนา -->
+                        ${weakestSubj ? `
+                            <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 p-4 rounded-2xl flex items-start justify-between gap-3">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                        <i data-lucide="target" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-bold text-amber-800 uppercase tracking-wide">จุดที่ควรฝึกเพิ่มเติม</div>
+                                        <div class="font-bold text-slate-800 text-sm sm:text-base mt-0.5">${SUBJECT_INFO[weakestSubj].name}</div>
+                                        <p class="text-xs text-slate-600 mt-1">
+                                            ${lowestGap < 0
+                                                ? `คะแนนเฉลี่ยวิชานี้ยังต่ำกว่าเกณฑ์ผ่านอยู่ ${Math.abs(Math.round(lowestGap * 100))}% แนะนำให้ฝึกทำโจทย์เพิ่ม`
+                                                : `คะแนนเฉลี่ยผ่านเกณฑ์แล้ว แต่เป็นวิชาที่มีระยะห่างจากเกณฑ์น้อยที่สุด ควรทบทวนเพื่อความแม่นยำ`}
+                                        </p>
+                                    </div>
+                                </div>
+                                <button onclick="startPracticeSession('${weakestSubj}', 5)" class="px-3 py-2 rounded-xl bg-navy-900 text-white text-xs font-semibold shrink-0 tap-scale">
+                                    ฝึกวิชานี้
+                                </button>
+                            </div>
+                        ` : ''}
+
+                        <!-- กราฟความแม่นยำรายวิชา -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <h3 class="font-bold text-slate-800 text-base">ความแม่นยำสะสมแยกตามรายวิชา</h3>
+                            <div class="space-y-4">
+                                ${Object.keys(stats).map(subj => {
+                                    const st = stats[subj];
+                                    const info = SUBJECT_INFO[subj];
+                                    const reqPercent = Math.round(info.passRate[state.degree] * 100);
+                                    const avgPercent = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+                                    const isPassing = st.total > 0 && avgPercent >= reqPercent;
+
+                                    return `
+                                        <div class="space-y-1.5">
+                                            <div class="flex justify-between items-center text-sm">
+                                                <span class="font-semibold text-slate-700">${info.shortName}</span>
+                                                <span class="text-xs font-bold ${st.total === 0 ? 'text-slate-400' : (isPassing ? 'text-emerald-600' : 'text-rose-600')}">
+                                                    ${st.total === 0 ? 'ยังไม่มีข้อมูล' : `${avgPercent}% (เกณฑ์ ${reqPercent}%)`}
+                                                </span>
+                                            </div>
+                                            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden relative">
+                                                <!-- เส้นบอกเกณฑ์ผ่าน -->
+                                                <div class="absolute top-0 bottom-0 w-0.5 bg-navy-900 z-10" style="left: ${reqPercent}%" title="เกณฑ์ผ่าน ${reqPercent}%"></div>
+                                                <div class="h-full rounded-full transition-all duration-500 ${isPassing ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${avgPercent}%"></div>
+                                            </div>
+                                            <div class="text-[11px] text-slate-400 flex justify-between">
+                                                <span>ตอบถูกสะสม ${st.correct} จาก ${st.total} ข้อ</span>
+                                                <span>เส้นสีเข้ม = เกณฑ์ขั้นต่ำ</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- รายการประวัติย้อนหลัง -->
+                        <div class="space-y-3">
+                            <h3 class="font-bold text-slate-800 text-base">ประวัติการทำข้อสอบล่าสุด</h3>
+                            ${h.map(rec => {
+                                const d = new Date(rec.date);
+                                const dateStr = d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+                                const title = rec.mode === 'mock'
+                                    ? `สอบเสมือนจริง (${rec.totalQuestions} ข้อ)`
+                                    : `ฝึกวิชา${SUBJECT_INFO[rec.subject]?.shortName || ''}`;
+
+                                return `
+                                    <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                                        <div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-2.5 h-2.5 rounded-full ${rec.overallPassed ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+                                                <span class="font-bold text-slate-800 text-sm">${title}</span>
+                                            </div>
+                                            <div class="text-xs text-slate-400 mt-1">${dateStr} • ใช้เวลา ${formatSeconds(rec.timeSpentSec)}</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="font-bold text-sm ${rec.overallPassed ? 'text-emerald-600' : 'text-rose-600'}">
+                                                ${rec.mode === 'mock' ? `${rec.totalScaledScore}/200` : `${rec.totalCorrect}/${rec.totalQuestions} ข้อ`}
+                                            </div>
+                                            <div class="text-[11px] font-medium ${rec.overallPassed ? 'text-emerald-600' : 'text-rose-500'}">
+                                                ${rec.overallPassed ? 'ผ่านเกณฑ์' : 'ไม่ผ่านเกณฑ์'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        window.onload = function() {
+            initData();
+            render();
+        };
+    </script>
+</body>
+</html>
